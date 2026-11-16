@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 360 950 380" role="img" aria-label="Indique e Ganhe">
+  <!-- Versão negativa (para fundos escuros). Redesenho vetorial da marca "Indique e Ganhe" da Moura Leite.
+       Para usar o arquivo oficial, salve-o como public/logo-indique-e-ganhe-negativo.png
+       — ele tem prioridade sobre este SVG. -->
+
+  <!-- Setas duplas -->
+  <path d="M88 374 H107 L167 443 L107 513 H88 L148 443 Z" fill="#ff5347"/>
+  <path d="M125 374 H159 L221 443 L159 513 H125 L186 443 Z" fill="#ff5347"/>
+
+  <!-- INDIQUE: itálico pesado, coral -->
+  <text x="236" y="495" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+        font-weight="900" font-style="italic" font-size="128" letter-spacing="-4"
+        textLength="696" lengthAdjust="spacingAndGlyphs" fill="#ff5347">INDIQUE</text>
+
+  <!-- "E" pequeno, verde -->
+  <text x="215" y="567" font-family="'Arial Black', Arial, sans-serif"
+        font-weight="900" font-style="italic" font-size="58" fill="#ffffff">E</text>
+
+  <!-- GANHE: itálico pesado, verde profundo -->
+  <text x="280" y="627" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+        font-weight="900" font-style="italic" font-size="128" letter-spacing="-4"
+        textLength="628" lengthAdjust="spacingAndGlyphs" fill="#ffffff">GANHE</text>
+
+  <!-- Três folhas -->
+  <path d="M935 606 C 958 584, 998 584, 1016 606 C 998 628, 958 628, 935 606 Z" fill="#ff5347"/>
+  <path d="M903 640 C 925 662, 925 700, 903 720 C 881 700, 881 662, 903 640 Z" fill="#9dbb9e"/>
+  <path d="M930 636 C 960 632, 984 660, 988 692 C 956 694, 932 668, 930 636 Z" fill="#9dbb9e"/>
+</svg>

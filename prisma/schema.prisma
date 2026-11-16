@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id        String   @id // Firebase UID (ou dummy)
+  email     String   @unique
+  name      String?
+  phone     String?
+  cpf       String?  @unique
+  creci     String?  // registro profissional do corretor, ex: "123456-F/SP"
+  pixKey    String?  // chave PIX para receber os benefícios
+  role      String   @default("BROKER") // ADMIN ou BROKER
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plazas     UserPlaza[]
+  affiliates Affiliate[]
+  leads      Lead[]      @relation("BrokerLeads")
+}
+
+model Plaza {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+  users    UserPlaza[]
+}
+
+model UserPlaza {
+  userId  String
+  plazaId String
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plaza Plaza @relation(fields: [plazaId], references: [id], onDelete: Cascade)
+
+  @@id([userId, plazaId])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  plazaId     String
+  // Vitrine do empreendimento — usados nas landing pages e no painel do corretor
+  tagline     String?  // ex: "Um território para quem enxerga mais longe"
+  coverImage  String?  // caminho em /public, ex: /empreendimentos/altavista-clube.jpg
+  lotSizeM2   Int?     // metragem mínima dos lotes
+  stage       String   @default("LANCAMENTO") // EM_BREVE | LANCAMENTO | EM_OBRAS | ENTREGUE
+  highlights  String?  // diferenciais separados por "|", ex: "Clube completo|Portaria 24h"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plaza     Plaza       @relation(fields: [plazaId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+  buyers    Affiliate[] @relation("ProductBuyers")
+}
+
+model Campaign {
+  id                String    @id @default(cuid())
+  title             String
+  slug              String    @unique
+  productId         String
+  lpVersion         String    @default("v1")
+  rewardAmountBrl   Float     // quem indica recebe (no PIX) por venda validada
+  buyerDiscountBrl  Float     @default(0) // desconto que o indicado ganha na compra do lote
+  startDate         DateTime
+  endDate           DateTime
+  whatsappFlowId    String?
+  emailSequenceId   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  product  Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  leads    Lead[]
+  cadences Cadence[]
+}
+
+/// Afiliado da rede de um corretor. Pela especificação do programa, cliente e
+/// afiliado "são, na prática, a mesma coisa", mas pedem comunicação segmentada:
+///  - CLIENTE: já comprou com a Moura Leite e conhece o produto por dentro;
+///  - PARCEIRO: comércio, influenciador ou imobiliária que não conhece o produto.
+/// Não tem login: acessa a própria área por um link secreto (`accessToken`).
+model Affiliate {
+  id                 String   @id @default(cuid())
+  userId             String   // corretor responsável
+  type               String   @default("PARCEIRO") // PARCEIRO | CLIENTE
+  name               String
+  phone              String?
+  email              String?
+  pixKey             String?
+  segment            String?  // parceiro: COMERCIO | INFLUENCER | IMOBILIARIA | OUTRO
+  handle             String?  // parceiro: @instagram ou site
+  purchasedProductId String?  // cliente: empreendimento onde comprou
+  code               String   @unique // código do indicador, ex: CL-7K2QX
+  accessToken        String   @unique // link secreto da área: /rede/<token>
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purchasedProduct Product? @relation("ProductBuyers", fields: [purchasedProductId], references: [id], onDelete: SetNull)
+  leads            Lead[]
+}
+
+/// Indicador avulso: cliente que indicou alguém sem ter link próprio — pela
+/// landing page ou por conversa com o corretor. É quem recebe o PIX dessas
+/// indicações e acompanha tudo em /indicador/<token>.
+model Referrer {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String   @unique
+  pixKey      String?
+  code        String   @unique // código do indicador, ex: IN-4MZ8Q
+  accessToken String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  leads Lead[]
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  campaignId    String
+  brokerId      String?  // corretor responsável pelo atendimento
+  affiliateId   String?  // veio pelo link de um afiliado (cliente ou parceiro) — ele recebe
+  referrerId    String?  // veio de um indicador avulso — ele recebe
+  name          String
+  phone         String
+  cpf           String?
+  status        String @default("NEW")
+  paymentStatus String @default("A_LIBERAR")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  campaign  Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  broker    User?      @relation("BrokerLeads", fields: [brokerId], references: [id])
+  affiliate Affiliate? @relation(fields: [affiliateId], references: [id], onDelete: SetNull)
+  referrer  Referrer?  @relation(fields: [referrerId], references: [id], onDelete: SetNull)
+  messages  Message[]
+}
+
+/// Régua de comunicação: uma sequência de mensagens (WhatsApp ou e-mail)
+/// disparada por um evento da indicação, para um público específico. Cada
+/// público tem a sua régua: o indicado, o cliente promotor, o afiliado, o
+/// indicador avulso e o corretor recebem tons e conteúdos diferentes.
+model Cadence {
+  id         String   @id @default(cuid())
+  name       String
+  channel    String   // WHATSAPP | EMAIL
+  audience   String   // INDICADO | CLIENTE | PARCEIRO | AVULSO | CORRETOR
+  trigger    String   // LEAD_CREATED | LEAD_VALID | LEAD_IN_SERVICE | LEAD_RESERVED | LEAD_SOLD | LEAD_CANCELED | BENEFIT_RELEASED | BENEFIT_PAID
+  campaignId String?  // vazio = vale para todas as campanhas
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  campaign Campaign?     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  steps    CadenceStep[]
+}
+
+/// Uma mensagem da régua: quanto tempo depois do gatilho sai e o que diz.
+model CadenceStep {
+  id           String @id @default(cuid())
+  cadenceId    String
+  position     Int    @default(0)
+  delayMinutes Int    @default(0)
+  subject      String? // só e-mail
+  body         String
+  waTemplate   String? // WhatsApp: nome do modelo aprovado na Meta (obrigatório para iniciar conversa)
+
+  cadence  Cadence   @relation(fields: [cadenceId], references: [id], onDelete: Cascade)
+  messages Message[]
+}
+
+/// Fila e histórico de envios. Cada linha é uma mensagem para uma pessoa.
+model Message {
+  id          String    @id @default(cuid())
+  leadId      String
+  stepId      String?
+  cadenceName String
+  channel     String // WHATSAPP | EMAIL
+  audience    String
+  toName      String?
+  to          String? // telefone (só dígitos) ou e-mail
+  subject     String?
+  body        String
+  waTemplate  String?
+  params      String? // JSON: valores, na ordem em que aparecem no texto (modelos da Meta)
+  status      String    @default("PENDING") // PENDING | SENDING | SENT | SIMULATED | FAILED | SKIPPED
+  scheduledAt DateTime
+  sentAt      DateTime?
+  error       String?
+  provider    String?
+  providerId  String?
+  createdAt   DateTime  @default(now())
+
+  lead Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  step CadenceStep? @relation(fields: [stepId], references: [id], onDelete: SetNull)
+
+  @@unique([leadId, stepId])
+  @@index([status, scheduledAt])
+}

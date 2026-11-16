@@ -1,26 +1,194 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens do "Indique e Ganhe" — Moura Leite.
+ *
+ * A linguagem vem das próprias peças da empresa:
+ *  - forest: o verde profundo do logotipo e dos banners de campanha;
+ *  - brand:  o verde da copa da árvore, cor de ação;
+ *  - sand:   o creme que serve de fundo às campanhas;
+ *  - sun:    o laranja do sol, reservado a prêmios e chamadas de ação;
+ *  - coral:  a folha coral das artes do Indique e Ganhe.
+ */
+@theme {
+  --color-brand-50: #f1f8ee;
+  --color-brand-100: #dff0d8;
+  --color-brand-200: #bfe1b1;
+  --color-brand-300: #93cc80;
+  --color-brand-400: #5fae49;
+  --color-brand-500: #3a9425;
+  --color-brand-600: #1d7a11; /* copa da árvore */
+  --color-brand-700: #18650f;
+  --color-brand-800: #16520f;
+  --color-brand-900: #1f4f3a; /* logotipo "MOURA LEITE" */
+  --color-brand-950: #163a2b;
+
+  --color-forest-50: #eef4f1;
+  --color-forest-100: #d7e6de;
+  --color-forest-200: #afcbbd;
+  --color-forest-300: #8cbc9a; /* sálvia das campanhas */
+  --color-forest-400: #5d9677;
+  --color-forest-500: #3a7a5c;
+  --color-forest-600: #2a6149;
+  --color-forest-700: #1f4f3a;
+  --color-forest-800: #173d2e;
+  --color-forest-900: #0f2e22;
+  --color-forest-950: #0a2018;
+
+  --color-sand-50: #fdfbf6;
+  --color-sand-100: #faf5ea;
+  --color-sand-200: #f3e9d4;
+  --color-sand-300: #e9d7b3;
+
+  --color-sun-100: #fde6d3;
+  --color-sun-300: #f7b98a;
+  --color-sun-400: #f5a06a;
+  --color-sun-500: #f28a45; /* laranja do sol */
+  --color-sun-600: #e0702a;
+  --color-sun-700: #b95a1f;
+
+  --color-coral-300: #f3a49c;
+  --color-coral-500: #ea5d55;
+
+  --color-ink-50: #f8faf9;
+  --color-ink-100: #f1f4f2;
+  --color-ink-200: #e4e9e6;
+  --color-ink-300: #cbd4cf;
+  --color-ink-400: #94a39c;
+  --color-ink-500: #64756d;
+  --color-ink-600: #4b5a54;
+  --color-ink-700: #3a4642;
+  --color-ink-800: #232c29;
+  --color-ink-900: #131917;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --shadow-soft: 0 1px 2px rgb(15 46 34 / 0.04), 0 8px 24px -12px rgb(15 46 34 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(15 46 34 / 0.06), 0 24px 48px -20px rgb(15 46 34 / 0.28);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/*
+ * Base e componentes ficam em `@layer` para que as utilidades do Tailwind
+ * (w-auto, h-8, text-xs...) continuem vencendo — sem isso, o `width: 100%` de
+ * `.field` sobrescreveria a largura pedida em cada tela.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-ink-800);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background-color: var(--color-forest-200);
+    color: var(--color-forest-900);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Estilo base compartilhado por todos os campos de formulário. */
+  .field {
+    display: block;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-ink-300);
+    background-color: #fff;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-800);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-forest-500);
+    box-shadow: 0 0 0 4px var(--color-forest-100);
+  }
+
+  .field:disabled {
+    background-color: var(--color-ink-100);
+    color: var(--color-ink-400);
+  }
+
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364756d'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25rem;
+    padding-right: 2.2rem;
+  }
+
+  /* A faixa de 8 cores que assina as peças de campanha da Moura Leite. */
+  .brand-stripe {
+    background-image: linear-gradient(
+      90deg,
+      #1d5a45 0 12.5%,
+      #1f8a55 12.5% 25%,
+      #8cbc9a 25% 37.5%,
+      #8fa59b 37.5% 50%,
+      #ea5d55 50% 62.5%,
+      #f3a49c 62.5% 75%,
+      #f7b98a 75% 87.5%,
+      #f28a45 87.5% 100%
+    );
+  }
+
+  /* Textura sutil de papel para superfícies creme. */
+  .paper {
+    background-color: var(--color-sand-100);
+    background-image: radial-gradient(rgb(15 46 34 / 0.035) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  /* Barra de rolagem discreta nas áreas de conteúdo. */
+  .scroll-slim::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .scroll-slim::-webkit-scrollbar-thumb {
+    background-color: var(--color-ink-300);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .animate-rise {
+    animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-rise {
+      animation: none;
+    }
+  }
 }
