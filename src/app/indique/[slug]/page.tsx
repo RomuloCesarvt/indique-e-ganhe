@@ -411,7 +411,7 @@ export default async function LandingPage({ params, searchParams }: PageProps) {
 
       {variant === "paper" && (
         <section className="paper relative isolate overflow-hidden">
-          <Leaves className="absolute left-[4%] top-28 -z-10 h-16 w-16" />
+          <Leaves className="absolute left-[3%] top-28 -z-10 hidden h-16 w-16 lg:block" />
           <Leaves className="absolute bottom-10 right-[45%] -z-10 hidden h-20 w-20 rotate-45 lg:block" />
           {heroGrid}
         </section>

@@ -61,13 +61,15 @@ export default async function Home() {
               href="/indicador"
               className="rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 backdrop-blur transition-colors hover:bg-white/25 sm:px-5"
             >
-              Área do indicador
+              <span className="sm:hidden">Indicador</span>
+              <span className="hidden sm:inline">Área do indicador</span>
             </Link>
             <Link
               href="/login"
               className="rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/30 backdrop-blur transition-colors hover:bg-white/25 sm:px-5"
             >
-              Área do corretor
+              <span className="sm:hidden">Corretor</span>
+              <span className="hidden sm:inline">Área do corretor</span>
             </Link>
           </nav>
         </div>
