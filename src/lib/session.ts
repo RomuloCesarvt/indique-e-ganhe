@@ -1,0 +1,74 @@
+import { cookies } from "next/headers";
+
+/**
+ * Sessões de demonstração.
+ *
+ * O projeto pode rodar sem credenciais do Firebase: o cookie recebe um destes
+ * valores fixos e o `getSession` devolve um usuário conhecido. Isso existe para
+ * conseguir navegar pelo sistema em desenvolvimento e é bloqueado em produção
+ * (ver `isDemoLoginEnabled`).
+ */
+export const DEMO_SESSIONS = {
+  mock_admin_session: {
+    uid: "demo-admin",
+    email: "admin@mouraleite.com.br",
+    name: "Administração Moura Leite",
+  },
+  mock_broker_session: {
+    uid: "demo-corretor",
+    email: "corretor@mouraleite.com.br",
+    name: "Corretor Demonstração",
+  },
+} as const;
+
+export type DemoSessionKey = keyof typeof DEMO_SESSIONS;
+
+export function isDemoSession(value: string): value is DemoSessionKey {
+  return value in DEMO_SESSIONS;
+}
+
+/**
+ * O acesso de demonstração some assim que a aplicação vai para produção —
+ * a menos que `DEMO_MODE=true` num deploy que não seja o de produção da Vercel
+ * (por exemplo, o de pré-visualização).
+ */
+export function isDemoLoginEnabled() {
+  if (process.env.NODE_ENV !== "production") return true;
+  // O atalho de demonstração dá acesso de ADMIN a quem enviar o cookie fixo.
+  // Nunca vale no ambiente de produção da Vercel, mesmo com DEMO_MODE=true.
+  return process.env.DEMO_MODE === "true" && process.env.VERCEL_ENV !== "production";
+}
+
+export type Session = {
+  uid: string;
+  email: string;
+  name?: string;
+};
+
+/**
+ * Lê o cookie `session` e devolve quem está autenticado — ou `null`.
+ * Repare que a sessão diz apenas *quem* é; o papel (ADMIN/BROKER) vem do banco,
+ * em `getCurrentUser`, para que ninguém vire admin forjando um token.
+ */
+export async function getSession(): Promise<Session | null> {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("session")?.value;
+
+  if (!sessionCookie) return null;
+
+  if (isDemoSession(sessionCookie)) {
+    return isDemoLoginEnabled() ? { ...DEMO_SESSIONS[sessionCookie] } : null;
+  }
+
+  try {
+    const { adminAuth } = await import("./firebase/admin");
+    const claims = await adminAuth.verifySessionCookie(sessionCookie, true);
+    return {
+      uid: claims.uid,
+      email: claims.email ?? "",
+      name: claims.name,
+    };
+  } catch {
+    return null;
+  }
+}

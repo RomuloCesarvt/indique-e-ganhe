@@ -1,0 +1,127 @@
+"use server";
+
+import prisma from "@/lib/prisma";
+import { onlyDigits } from "@/lib/format";
+import {
+  fail,
+  isValidCPF,
+  isValidPhone,
+  succeed,
+  type ActionResult,
+} from "@/lib/validation";
+
+/**
+ * Conclui o auto-cadastro do corretor.
+ *
+ * Existem dois caminhos que chegam aqui:
+ *
+ *  1. Cadastro novo — a conta nasce com `approved: false` e só um
+ *     administrador libera o acesso, em /admin/brokers.
+ *  2. Pré-cadastro feito pelo admin — quando já existe um registro com o mesmo
+ *     e-mail (ou CPF) sem conta Firebase vinculada, a pessoa "assume" esse
+ *     registro: trocamos o id pelo UID do Firebase e ela já entra aprovada,
+ *     com as praças que o admin escolheu.
+ */
+export async function registerBrokerInDb(data: {
+  idToken: string;
+  name: string;
+  phone: string;
+  cpf: string;
+}): Promise<ActionResult> {
+  // Identidade e e-mail vêm do token do Firebase, nunca do navegador: assim
+  // ninguém assume o pré-cadastro (já aprovado) de outra pessoa.
+  let uid: string;
+  let email: string;
+  let emailVerified: boolean;
+  try {
+    const { adminAuth } = await import("@/lib/firebase/admin");
+    const decoded = await adminAuth.verifyIdToken(data.idToken);
+    if (!decoded.email) return fail("Sua conta não tem e-mail.");
+    uid = decoded.uid;
+    email = decoded.email.trim().toLowerCase();
+    emailVerified = decoded.email_verified === true;
+  } catch {
+    return fail("Não foi possível confirmar a sua identidade. Entre novamente e tente de novo.");
+  }
+
+  const name = data.name.trim();
+  const phone = onlyDigits(data.phone);
+  const cpf = onlyDigits(data.cpf);
+
+  if (name.length < 3) {
+    return fail("Informe seu nome completo.", { name: "Nome muito curto." });
+  }
+  if (!isValidCPF(cpf)) {
+    return fail("CPF inválido.", { cpf: "Confira os números do CPF." });
+  }
+  if (!isValidPhone(phone)) {
+    return fail("Telefone inválido.", {
+      phone: "Use DDD + número, ex: (15) 99999-9999.",
+    });
+  }
+
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ email }, { cpf }] },
+  });
+
+  if (existing) {
+    // Pré-cadastros criados pelo admin ficam com id `pending:<email>` até
+    // alguém assumir a conta — ver `preRegisterBroker` em /admin/brokers.
+    const isPreRegistration = existing.id.startsWith("pending:");
+
+    if (isPreRegistration && !emailVerified) {
+      return fail(
+        "Este e-mail tem um pré-cadastro da Moura Leite. Confirme o e-mail pelo link que enviamos e clique em Concluir cadastro de novo.",
+      );
+    }
+
+    if (!isPreRegistration) {
+      return fail(
+        existing.email === email
+          ? "Este e-mail já possui cadastro. Tente entrar."
+          : "Este CPF já possui cadastro.",
+      );
+    }
+
+    // O id é chave primária e é referenciado por praças/afiliados/leads, então
+    // a troca acontece numa transação junto com as tabelas que apontam para ele.
+    await prisma.$transaction(async (tx) => {
+      await tx.user.create({
+        data: {
+          id: uid,
+          email,
+          name,
+          phone,
+          cpf,
+          role: existing.role,
+          approved: existing.approved,
+        },
+      });
+      await tx.userPlaza.updateMany({
+        where: { userId: existing.id },
+        data: { userId: uid },
+      });
+      await tx.affiliate.updateMany({
+        where: { userId: existing.id },
+        data: { userId: uid },
+      });
+      await tx.lead.updateMany({
+        where: { brokerId: existing.id },
+        data: { brokerId: uid },
+      });
+      await tx.user.delete({ where: { id: existing.id } });
+    });
+
+    return succeed(
+      existing.approved
+        ? "Cadastro concluído! Seu acesso já está liberado."
+        : undefined,
+    );
+  }
+
+  await prisma.user.create({
+    data: { id: uid, email, name, phone, cpf, role: "BROKER", approved: false },
+  });
+
+  return succeed();
+}
