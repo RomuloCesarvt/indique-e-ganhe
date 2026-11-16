@@ -7,6 +7,7 @@ import {
   LEAD_STATUS_KEYS,
   PAYMENT_STATUS,
   PAYMENT_STATUS_KEYS,
+  leadReward,
   leadStatus,
   paymentStatus,
 } from "@/lib/domain";
@@ -189,7 +190,7 @@ export default async function LeadsPage({
                     <Td>
                       <div className="text-ink-900">{lead.campaign.title}</div>
                       <div className="text-xs text-ink-500">
-                        Benefício {formatBRL(lead.campaign.rewardAmountBrl)}
+                        Benefício {formatBRL(leadReward(lead))}
                       </div>
                     </Td>
 

@@ -12,7 +12,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { COMPANY_FACTS, paymentStatus, parseHighlights } from "@/lib/domain";
+import { COMPANY_FACTS, leadReward, paymentStatus, parseHighlights } from "@/lib/domain";
 import { formatBRL, formatBRLShort, formatDate, formatPhone } from "@/lib/format";
 import { clientScripts, maskName, partnerScripts, publicLeadStatus, type ScriptContext } from "@/lib/network";
 import { loadPortal, type Portal, type PortalArea } from "@/lib/portal";
@@ -257,6 +257,21 @@ export async function LeadsPage(args: Args) {
         <StatCard label="Indicações" value={o.total} hint={`${o.sold} virou venda`} />
       </div>
 
+      <ol className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="As etapas de uma indicação">
+        {[
+          { title: "Recebida", text: "Registramos a indicação e a equipe entra em contato." },
+          { title: "Em atendimento", text: "Um consultor já está conversando com a pessoa." },
+          { title: "Reserva", text: "O lote foi reservado. Falta assinar o contrato." },
+          { title: "Venda validada", text: "O contrato foi fechado: o benefício é liberado e depois pago no seu PIX." },
+        ].map((item, index) => (
+          <li key={item.title} className="rounded-xl border border-sand-200 bg-white p-4">
+            <span className="text-xs font-semibold uppercase tracking-wide text-sun-700">Etapa {index + 1}</span>
+            <span className="mt-1 block text-sm font-semibold text-forest-900">{item.title}</span>
+            <span className="mt-1 block text-xs leading-relaxed text-ink-600">{item.text}</span>
+          </li>
+        ))}
+      </ol>
+
       <Card className="overflow-hidden">
         {portal.leads.length === 0 ? (
           <EmptyState
@@ -301,7 +316,7 @@ export async function LeadsPage(args: Args) {
                     </Td>
                     <Td>{sold ? <Badge tone={pay.tone}>{pay.label}</Badge> : <span className="text-ink-400">—</span>}</Td>
                     <Td align="right" className="whitespace-nowrap font-semibold text-forest-900">
-                      {sold ? formatBRL(lead.campaign.rewardAmountBrl) : <span className="font-normal text-ink-400">—</span>}
+                      {sold ? formatBRL(leadReward(lead)) : <span className="font-normal text-ink-400">—</span>}
                     </Td>
                   </tr>
                 );

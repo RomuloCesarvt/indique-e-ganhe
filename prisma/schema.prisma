@@ -137,6 +137,11 @@ model Lead {
   cpf           String?
   status        String @default("NEW")
   paymentStatus String @default("A_LIBERAR")
+  /// Valor do benefício no momento da indicação: editar a campanha depois não muda o que já foi prometido.
+  rewardAmountBrl Float?
+  releasedAt    DateTime? // quando o benefício foi liberado
+  paidAt        DateTime? // quando o PIX foi pago
+  paidBy        String?   // e-mail do admin que marcou como pago
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { leadStatus, paymentStatus } from "@/lib/domain";
+import { leadReward, leadStatus, paymentStatus } from "@/lib/domain";
 import { formatCPF, formatDateTime, formatPhone } from "@/lib/format";
 import { AFFILIATE_TYPE, affiliateType } from "@/lib/network";
 import { buildLeadFilter, type LeadSearchParams } from "../filters";
@@ -82,7 +82,7 @@ export async function GET(request: Request) {
       formatPhone(lead.phone),
       formatCPF(lead.cpf),
       lead.campaign.title,
-      lead.campaign.rewardAmountBrl.toFixed(2).replace(".", ","),
+      leadReward(lead).toFixed(2).replace(".", ","),
       broker?.name ?? broker?.email ?? "",
       origin,
       payee?.name ?? broker?.name ?? "",

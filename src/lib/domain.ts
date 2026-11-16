@@ -81,6 +81,17 @@ export const PAYMENT_STATUS: Record<
   },
 };
 
+/**
+ * Valor do benefício de uma indicação: o congelado na criação, ou o da campanha
+ * para as indicações antigas, anteriores ao congelamento.
+ */
+export function leadReward(lead: {
+  rewardAmountBrl?: number | null;
+  campaign: { rewardAmountBrl: number };
+}) {
+  return lead.rewardAmountBrl ?? lead.campaign.rewardAmountBrl;
+}
+
 /** Ordem em que o lead caminha no funil — usada nos gráficos do dashboard. */
 export const FUNNEL_ORDER: LeadStatus[] = [
   "NEW",

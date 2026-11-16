@@ -19,6 +19,44 @@ const PAYMENT_TRIGGER: Record<string, Trigger> = {
 };
 
 /**
+ * Registra quando o benefício foi liberado e quando foi pago, e por quem.
+ * Voltar a um estado anterior apaga a marca, para o histórico não mentir.
+ */
+function paymentStamps(from: string, to: string, adminEmail: string) {
+  if (from === to) return {};
+  const now = new Date();
+  return {
+    releasedAt: to === "LIBERADO" || to === "PAGO" ? (from === "LIBERADO" || from === "PAGO" ? undefined : now) : null,
+    paidAt: to === "PAGO" ? now : null,
+    paidBy: to === "PAGO" ? adminEmail : null,
+  };
+}
+
+/** Marca um benefício liberado como pago (usado pela fila de pagamentos). */
+export async function markAsPaid(formData: FormData) {
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+
+  const lead = await prisma.lead.findUnique({
+    where: { id },
+    select: { paymentStatus: true },
+  });
+  // Só paga o que foi liberado: nunca pula a etapa nem paga um cancelado.
+  if (!lead || lead.paymentStatus !== "LIBERADO") return;
+
+  await prisma.lead.update({
+    where: { id },
+    data: { paymentStatus: "PAGO", ...paymentStamps("LIBERADO", "PAGO", admin.email) },
+  });
+  await fireLeadEvent(id, "BENEFIT_PAID");
+
+  revalidatePath("/admin/pagamentos");
+  revalidatePath("/admin/leads");
+  revalidatePath("/admin");
+}
+
+/**
  * Atualiza a situação de uma indicação.
  *
  * Regra de negócio embutida: marcar a venda como concluída libera o benefício
@@ -27,7 +65,7 @@ const PAYMENT_TRIGGER: Record<string, Trigger> = {
  * de mexer nos dois campos.
  */
 export async function updateLeadStatus(formData: FormData) {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
@@ -56,7 +94,11 @@ export async function updateLeadStatus(formData: FormData) {
 
   await prisma.lead.update({
     where: { id },
-    data: { status, paymentStatus },
+    data: {
+      status,
+      paymentStatus,
+      ...paymentStamps(current.paymentStatus, paymentStatus, admin.email),
+    },
   });
 
   // Dispara as réguas do que mudou: a situação da indicação e/ou do benefício.

@@ -146,7 +146,7 @@ export async function registerClientIndication(
 
   const campaign = await prisma.campaign.findFirst({
     where: { id: campaignId, product: { plazaId: { in: user.plazaIds } } },
-    select: { id: true, startDate: true, endDate: true },
+    select: { id: true, startDate: true, endDate: true, rewardAmountBrl: true },
   });
   if (!campaign) return fail("Escolha uma campanha das suas praças.");
 
@@ -190,6 +190,7 @@ export async function registerClientIndication(
       brokerId: user.id,
       referrerId: referrer.id,
       status: "NEW",
+      rewardAmountBrl: campaign.rewardAmountBrl,
     },
   });
 

@@ -65,7 +65,7 @@ export async function submitLead(
 
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },
-    select: { id: true, startDate: true, endDate: true },
+    select: { id: true, startDate: true, endDate: true, rewardAmountBrl: true },
   });
   if (!campaign) return fail("Campanha não encontrada.");
 
@@ -165,6 +165,7 @@ export async function submitLead(
       affiliateId: affiliate?.id ?? null,
       referrerId: referrer?.id ?? null,
       status: "NEW",
+      rewardAmountBrl: campaign.rewardAmountBrl,
     },
   });
 

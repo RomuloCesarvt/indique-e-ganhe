@@ -19,6 +19,7 @@ import {
   Send,
   Store,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -38,6 +39,7 @@ type NavItem = {
 const ADMIN_NAV: NavItem[] = [
   { name: "Visão geral", href: "/admin", icon: LayoutDashboard, hint: "Números da operação" },
   { name: "Indicações", href: "/admin/leads", icon: Handshake, hint: "Atender e mudar status" },
+  { name: "Pagamentos", href: "/admin/pagamentos", icon: Wallet, hint: "Benefícios a pagar no PIX" },
   { name: "Rede de indicação", href: "/admin/rede", icon: HeartHandshake, hint: "Promotores, afiliados e indicadores" },
   { name: "Campanhas", href: "/admin/campaigns", icon: Megaphone, hint: "Prêmio, vigência e link" },
   { name: "Automações", href: "/admin/automacoes", icon: Send, hint: "Réguas de WhatsApp e e-mail" },
