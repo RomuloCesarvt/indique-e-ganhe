@@ -122,13 +122,14 @@ export function LeadForm({
               <PhoneInput name="referrerPhone" placeholder="(14) 99999-9999" />
             </Field>
           </div>
-          <Field label="Seu e-mail (opcional)" hint={errors.referrerEmail}>
+          <Field label="Seu e-mail" hint={errors.referrerEmail}>
             <input
               type="email"
               name="referrerEmail"
               className="field"
               autoComplete="email"
               placeholder="voce@email.com"
+              required
             />
           </Field>
         </fieldset>
@@ -152,13 +153,14 @@ export function LeadForm({
         <Field label="WhatsApp da pessoa indicada" hint={errors.phone}>
           <PhoneInput name="phone" placeholder="(14) 99999-9999" />
         </Field>
-        <Field label="E-mail da pessoa indicada (opcional)" hint={errors.email}>
+        <Field label="E-mail da pessoa indicada" hint={errors.email}>
           <input
             type="email"
             name="email"
             className="field"
             autoComplete="off"
             placeholder="pessoa@email.com"
+            required
           />
         </Field>
         <Field

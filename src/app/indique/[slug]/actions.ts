@@ -66,14 +66,15 @@ export async function submitLead(
     });
   }
 
-  if (email && !isValidEmail(email)) {
-    return fail("E-mail da pessoa indicada inválido.", {
-      email: "Confira o endereço, ou deixe em branco. É opcional.",
+  if (!isValidEmail(email)) {
+    return fail("Informe um e-mail válido da pessoa indicada.", {
+      email: "Ex.: nome@email.com.",
     });
   }
+  // O e-mail de quem indica é conferido adiante, quando sabemos se ele precisa se identificar.
   if (referrerEmail && !isValidEmail(referrerEmail)) {
     return fail("Seu e-mail é inválido.", {
-      referrerEmail: "Confira o endereço, ou deixe em branco. É opcional.",
+      referrerEmail: "Ex.: nome@email.com.",
     });
   }
 
@@ -124,6 +125,11 @@ export async function submitLead(
     if (!isValidPhone(referrerPhone)) {
       return fail("Informe seu WhatsApp, para combinarmos o PIX.", {
         referrerPhone: "Use DDD + número.",
+      });
+    }
+    if (!isValidEmail(referrerEmail)) {
+      return fail("Informe o seu e-mail.", {
+        referrerEmail: "Ex.: nome@email.com.",
       });
     }
   }
