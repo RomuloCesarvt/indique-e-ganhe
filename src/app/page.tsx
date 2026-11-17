@@ -112,7 +112,7 @@ export default async function Home() {
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink href="#empreendimentos" variant="sun" size="lg">
-                Ver empreendimentos
+                Quero indicar
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </ButtonLink>
               <ButtonLink
@@ -121,13 +121,6 @@ export default async function Home() {
                 className="bg-white/10 text-white ring-1 ring-inset ring-white/30 backdrop-blur hover:bg-white/20"
               >
                 Sou corretor
-              </ButtonLink>
-              <ButtonLink
-                href="/indicador"
-                size="lg"
-                className="bg-white/10 text-white ring-1 ring-inset ring-white/30 backdrop-blur hover:bg-white/20"
-              >
-                Já indiquei
               </ButtonLink>
             </div>
           </div>
