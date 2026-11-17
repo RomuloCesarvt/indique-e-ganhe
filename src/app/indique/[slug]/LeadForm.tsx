@@ -9,7 +9,7 @@ import { formatCPF, formatPhone, onlyDigits } from "@/lib/format";
 import { submitLead, type LeadActionResult } from "./actions";
 
 /** Campo de telefone com máscara — o estado guarda só os dígitos. */
-function PhoneInput({ name, placeholder }: { name: string; placeholder: string }) {
+export function PhoneInput({ name, placeholder }: { name: string; placeholder: string }) {
   const [value, setValue] = useState("");
   return (
     <input
