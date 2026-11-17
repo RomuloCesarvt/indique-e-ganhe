@@ -117,6 +117,7 @@ model Referrer {
   id          String   @id @default(cuid())
   name        String
   phone       String   @unique
+  email       String?  // opcional: e-mail de quem indica, para a régua de mensagens
   pixKey      String?
   code        String   @unique // código do indicador, ex: IN-4MZ8Q
   accessToken String   @unique
@@ -135,6 +136,7 @@ model Lead {
   name          String
   phone         String
   cpf           String?
+  email         String? // opcional: e-mail da pessoa indicada
   status        String @default("NEW")
   paymentStatus String @default("A_LIBERAR")
   /// Valor do benefício no momento da indicação: editar a campanha depois não muda o que já foi prometido.

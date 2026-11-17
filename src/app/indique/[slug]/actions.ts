@@ -10,6 +10,7 @@ import { newAccessToken, uniqueCode } from "@/lib/tokens";
 import {
   fail,
   isValidCPF,
+  isValidEmail,
   isValidPhone,
   succeed,
   type ActionResult,
@@ -42,6 +43,8 @@ export async function submitLead(
   const cpf = onlyDigits(String(formData.get("cpf") ?? ""));
   const referrerName = String(formData.get("referrerName") ?? "").trim().slice(0, 140);
   const referrerPhone = onlyDigits(String(formData.get("referrerPhone") ?? ""));
+  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 160);
+  const referrerEmail = String(formData.get("referrerEmail") ?? "").trim().toLowerCase().slice(0, 160);
   const campaignId = String(formData.get("campaignId") ?? "");
   const brokerRef = String(formData.get("ref") ?? "");
   const affiliateRef = String(formData.get("aff") ?? "");
@@ -60,6 +63,17 @@ export async function submitLead(
   if (cpf && !isValidCPF(cpf)) {
     return fail("CPF inválido.", {
       cpf: "Confira os números, ou deixe em branco. É opcional.",
+    });
+  }
+
+  if (email && !isValidEmail(email)) {
+    return fail("E-mail da pessoa indicada inválido.", {
+      email: "Confira o endereço, ou deixe em branco. É opcional.",
+    });
+  }
+  if (referrerEmail && !isValidEmail(referrerEmail)) {
+    return fail("Seu e-mail é inválido.", {
+      referrerEmail: "Confira o endereço, ou deixe em branco. É opcional.",
     });
   }
 
@@ -138,13 +152,17 @@ export async function submitLead(
 
   if (needsNewReferrer) {
     const existing = await prisma.referrer.findUnique({ where: { phone: referrerPhone } });
-    // Quem já existe não é renomeado por um formulário público.
+    // Quem já existe não é renomeado por um formulário público; o e-mail só
+    // é preenchido se ainda estiver vazio.
     referrer = existing
-      ? existing
+      ? !existing.email && referrerEmail
+        ? await prisma.referrer.update({ where: { id: existing.id }, data: { email: referrerEmail } })
+        : existing
       : await prisma.referrer.create({
           data: {
             name: referrerName,
             phone: referrerPhone,
+            email: referrerEmail || null,
             code: await uniqueCode("IN", async (candidate) =>
               Boolean(
                 await prisma.referrer.findUnique({ where: { code: candidate }, select: { id: true } }),
@@ -161,6 +179,7 @@ export async function submitLead(
       name,
       phone,
       cpf: cpf || null,
+      email: email || null,
       brokerId: affiliate?.userId ?? brokerId,
       affiliateId: affiliate?.id ?? null,
       referrerId: referrer?.id ?? null,

@@ -52,7 +52,7 @@ export default async function LeadsPage({
             user: { select: { name: true, email: true } },
           },
         },
-        referrer: { select: { name: true, phone: true, code: true } },
+        referrer: { select: { name: true, phone: true, email: true, code: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 200,
@@ -129,6 +129,9 @@ export default async function LeadsPage({
                       <div className="text-xs text-ink-500">
                         {formatPhone(lead.phone)}
                       </div>
+                      {lead.email && (
+                        <div className="break-all text-xs text-ink-500">{lead.email}</div>
+                      )}
                       {lead.cpf && (
                         <div className="text-xs text-ink-500">
                           {formatCPF(lead.cpf)}
@@ -167,6 +170,9 @@ export default async function LeadsPage({
                             {formatPhone(lead.referrer.phone)} ·{" "}
                             <span className="font-mono">{lead.referrer.code}</span>
                           </div>
+                          {lead.referrer.email && (
+                            <div className="break-all text-xs text-ink-500">{lead.referrer.email}</div>
+                          )}
                           {lead.broker && (
                             <div className="text-xs text-ink-500">
                               registrada por {lead.broker.name ?? lead.broker.email}

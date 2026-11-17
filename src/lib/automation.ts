@@ -148,7 +148,7 @@ export async function scheduleLeadEvent(leadId: string, trigger: Trigger) {
           return {
             name: lead.name,
             phone: lead.phone,
-            email: null,
+            email: lead.email,
             area: `/indique/${campaign.slug}`,
           };
         case "CLIENTE":
@@ -163,7 +163,7 @@ export async function scheduleLeadEvent(leadId: string, trigger: Trigger) {
             : null;
         case "AVULSO":
           return lead.referrer
-            ? { name: lead.referrer.name, phone: lead.referrer.phone, email: null, area: areaPath }
+            ? { name: lead.referrer.name, phone: lead.referrer.phone, email: lead.referrer.email, area: areaPath }
             : null;
         case "CORRETOR":
           return lead.broker
