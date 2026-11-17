@@ -79,6 +79,11 @@ export async function registerBrokerInDb(data: {
     // alguém assumir a conta — ver `preRegisterBroker` em /admin/brokers.
     const isPreRegistration = existing.id.startsWith("pending:");
 
+    // Mesma conta do Firebase repetindo o envio (clique duplo, volta à tela): já está feito.
+    if (existing.id === uid) {
+      return succeed(existing.approved ? "Cadastro concluído! Seu acesso já está liberado." : undefined);
+    }
+
     if (isPreRegistration && !emailVerified) {
       // `_code` avisa a tela para reenviar o e-mail de confirmação sozinha.
       return fail(
@@ -98,6 +103,12 @@ export async function registerBrokerInDb(data: {
     // O id é chave primária e é referenciado por praças/afiliados/leads, então
     // a troca acontece numa transação junto com as tabelas que apontam para ele.
     await prisma.$transaction(async (tx) => {
+      // E-mail e CPF são únicos: libera os valores do registro antigo antes de
+      // criar o novo, senão o banco recusa (P2002). Tudo é desfeito se algo falhar.
+      await tx.user.update({
+        where: { id: existing.id },
+        data: { email: `substituido:${existing.id}`, cpf: null },
+      });
       await tx.user.create({
         data: {
           id: uid,
@@ -105,6 +116,8 @@ export async function registerBrokerInDb(data: {
           name,
           phone,
           cpf,
+          creci: existing.creci,
+          pixKey: existing.pixKey,
           role: existing.role,
           approved: existing.approved,
         },
