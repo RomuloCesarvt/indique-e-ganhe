@@ -8,16 +8,16 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; semconta?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, semconta } = await searchParams;
 
   return (
     <AuthLayout
       title="Entrar"
       subtitle="Acesse o painel para acompanhar suas indicações."
     >
-      <LoginForm demoEnabled={isDemoLoginEnabled()} next={next} />
+      <LoginForm demoEnabled={isDemoLoginEnabled()} next={next} noAccount={semconta !== undefined} />
     </AuthLayout>
   );
 }

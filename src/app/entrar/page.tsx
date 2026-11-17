@@ -8,7 +8,9 @@ import { getCurrentUser, homeFor } from "@/lib/auth";
 export default async function EntrarPage() {
   const user = await getCurrentUser();
 
-  if (!user) redirect("/login");
+  // Sessão sem usuário no banco (cadastro incompleto ou cookie vencido): volta ao
+  // login com um aviso, sem cair no laço /login -> /entrar -> /login.
+  if (!user) redirect("/login?semconta=1");
   if (user.role === "BROKER" && !user.approved) redirect("/aguardando-aprovacao");
 
   redirect(homeFor(user.role));

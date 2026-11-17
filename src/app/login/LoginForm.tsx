@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -11,10 +11,18 @@ import { Field } from "@/components/ui/primitives";
 export function LoginForm({
   demoEnabled,
   next,
+  noAccount = false,
 }: {
   demoEnabled: boolean;
   next?: string;
+  /** Veio de /entrar: há login, mas o cadastro não foi concluído no sistema. */
+  noAccount?: boolean;
 }) {
+  // Limpa a sessão que não leva a lugar nenhum, para não prender a pessoa.
+  useEffect(() => {
+    if (noAccount) void fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
+  }, [noAccount]);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -64,6 +72,21 @@ export function LoginForm({
 
   return (
     <>
+      {noAccount && (
+        <div
+          className="mb-4 flex gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-inset ring-amber-200"
+          role="alert"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Seu e-mail e senha estão certos, mas o cadastro ainda não foi concluído no sistema. Abra o{" "}
+            <Link href="/cadastro" className="font-semibold underline">
+              cadastro
+            </Link>
+            , preencha com o mesmo e-mail e a mesma senha e toque em <b>Criar minha conta</b> para finalizar.
+          </span>
+        </div>
+      )}
       {error && (
         <div className="mb-4 flex gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 ring-1 ring-inset ring-rose-200">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />

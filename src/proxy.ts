@@ -25,7 +25,9 @@ export function proxy(request: NextRequest) {
   }
 
   // Já autenticado? `/entrar` decide o painel certo conforme o papel.
-  if (pathname === "/login" && hasSession) {
+  // Exceção: `?semconta` vem de `/entrar` quando há sessão mas não há usuário no
+  // banco. Sem essa saída, /login e /entrar se redirecionariam para sempre.
+  if (pathname === "/login" && hasSession && !request.nextUrl.searchParams.has("semconta")) {
     return NextResponse.redirect(new URL("/entrar", request.url));
   }
 
