@@ -38,6 +38,10 @@ export async function deletePlaza(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
+  // Nunca apaga praça com indicações: a cascata levaria o histórico junto.
+  const leads = await prisma.lead.count({ where: { campaign: { product: { plazaId: id } } } });
+  if (leads > 0) return;
+
   await prisma.plaza.delete({ where: { id } });
   revalidatePath(PATH);
 }

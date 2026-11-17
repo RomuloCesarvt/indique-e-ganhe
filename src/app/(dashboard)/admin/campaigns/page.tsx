@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Megaphone } from "lucide-react";
+import { Megaphone, Pencil } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
 import prisma from "@/lib/prisma";
 import { campaignPhase, LP_TEMPLATES } from "@/lib/domain";
 import { formatBRL, formatDate } from "@/lib/format";
@@ -130,21 +131,29 @@ export default async function CampaignsPage() {
                     </Td>
 
                     <Td align="right">
-                      <form action={deleteCampaign}>
-                        <input type="hidden" name="id" value={campaign.id} />
-                        <SubmitButton
-                          variant="danger"
-                          size="sm"
-                          pendingLabel="Excluindo..."
-                          confirm={
-                            campaign._count.leads > 0
-                              ? `Excluir "${campaign.title}"? As ${campaign._count.leads} indicações desta campanha também serão apagadas.`
-                              : `Excluir a campanha "${campaign.title}"?`
-                          }
-                        >
-                          Excluir
-                        </SubmitButton>
-                      </form>
+                      <div className="flex flex-col items-end gap-2">
+                        <ButtonLink href={`/admin/campaigns/${campaign.id}`} variant="secondary" size="sm">
+                          <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          Editar
+                        </ButtonLink>
+                        {campaign._count.leads > 0 ? (
+                          <span className="max-w-[11rem] text-right text-xs text-ink-500">
+                            Tem indicações: não pode ser excluída. Para encerrar, edite a data final.
+                          </span>
+                        ) : (
+                          <form action={deleteCampaign}>
+                            <input type="hidden" name="id" value={campaign.id} />
+                            <SubmitButton
+                              variant="danger"
+                              size="sm"
+                              pendingLabel="Excluindo..."
+                              confirm={`Excluir a campanha "${campaign.title}"?`}
+                            >
+                              Excluir
+                            </SubmitButton>
+                          </form>
+                        )}
+                      </div>
                     </Td>
                   </tr>
                 );

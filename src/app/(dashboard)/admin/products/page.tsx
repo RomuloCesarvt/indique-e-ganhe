@@ -107,7 +107,11 @@ function ShowcaseFields({
 export default async function ProductsPage() {
   const [products, plazas] = await Promise.all([
     prisma.product.findMany({
-      include: { plaza: true, _count: { select: { campaigns: true } } },
+      include: {
+        plaza: true,
+        _count: { select: { campaigns: true } },
+        campaigns: { select: { _count: { select: { leads: true } } } },
+      },
       orderBy: [{ plaza: { name: "asc" } }, { name: "asc" }],
     }),
     prisma.plaza.findMany({ orderBy: { name: "asc" } }),
@@ -172,6 +176,7 @@ export default async function ProductsPage() {
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {products.map((product) => {
             const stage = productStage(product.stage);
+            const leadCount = product.campaigns.reduce((sum, campaign) => sum + campaign._count.leads, 0);
             const highlights = parseHighlights(product.highlights);
             return (
               <Card key={product.id} className="flex flex-col">
@@ -220,21 +225,28 @@ export default async function ProductsPage() {
                     </form>
                   </details>
 
-                  <form action={deleteProduct} className="border-t border-ink-100 pt-3">
-                    <input type="hidden" name="id" value={product.id} />
-                    <SubmitButton
-                      variant="danger"
-                      size="sm"
-                      pendingLabel="Excluindo..."
-                      confirm={
-                        product._count.campaigns > 0
-                          ? `Excluir "${product.name}"? As ${product._count.campaigns} campanhas deste empreendimento e as indicações delas também serão apagadas.`
-                          : `Excluir "${product.name}"?`
-                      }
-                    >
-                      Excluir
-                    </SubmitButton>
-                  </form>
+                  {leadCount > 0 ? (
+                    <p className="border-t border-ink-100 pt-3 text-xs text-ink-500">
+                      Não pode ser excluído: tem {leadCount} {leadCount === 1 ? "indicação" : "indicações"}{" "}
+                      registradas. Para tirar da vitrine, mude a fase para &quot;Entregue&quot; ou encerre as campanhas.
+                    </p>
+                  ) : (
+                    <form action={deleteProduct} className="border-t border-ink-100 pt-3">
+                      <input type="hidden" name="id" value={product.id} />
+                      <SubmitButton
+                        variant="danger"
+                        size="sm"
+                        pendingLabel="Excluindo..."
+                        confirm={
+                          product._count.campaigns > 0
+                            ? `Excluir "${product.name}"? As ${product._count.campaigns} campanhas deste empreendimento também serão apagadas.`
+                            : `Excluir "${product.name}"?`
+                        }
+                      >
+                        Excluir
+                      </SubmitButton>
+                    </form>
+                  )}
                 </div>
               </Card>
             );

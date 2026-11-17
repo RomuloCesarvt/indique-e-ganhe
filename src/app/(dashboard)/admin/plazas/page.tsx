@@ -18,9 +18,18 @@ export const metadata: Metadata = { title: "Praças" };
 
 export default async function PlazasPage() {
   const plazas = await prisma.plaza.findMany({
-    include: { _count: { select: { products: true, users: true } } },
+    include: {
+      _count: { select: { products: true, users: true } },
+      products: { select: { campaigns: { select: { _count: { select: { leads: true } } } } } },
+    },
     orderBy: { name: "asc" },
   });
+
+  const leadsOf = (plaza: (typeof plazas)[number]) =>
+    plaza.products.reduce(
+      (sum, product) => sum + product.campaigns.reduce((inner, campaign) => inner + campaign._count.leads, 0),
+      0,
+    );
 
   return (
     <>
@@ -76,21 +85,27 @@ export default async function PlazasPage() {
                     {plaza._count.users}
                   </Td>
                   <Td align="right">
-                    <form action={deletePlaza}>
-                      <input type="hidden" name="id" value={plaza.id} />
-                      <SubmitButton
-                        variant="danger"
-                        size="sm"
-                        pendingLabel="Excluindo..."
-                        confirm={
-                          plaza._count.products > 0
-                            ? `Excluir "${plaza.name}"? Os ${plaza._count.products} produtos desta praça e as campanhas deles também serão apagados.`
-                            : `Excluir a praça "${plaza.name}"?`
-                        }
-                      >
-                        Excluir
-                      </SubmitButton>
-                    </form>
+                    {leadsOf(plaza) > 0 ? (
+                      <span className="text-xs text-ink-500">
+                        Tem {leadsOf(plaza)} {leadsOf(plaza) === 1 ? "indicação" : "indicações"}: não pode ser excluída
+                      </span>
+                    ) : (
+                      <form action={deletePlaza}>
+                        <input type="hidden" name="id" value={plaza.id} />
+                        <SubmitButton
+                          variant="danger"
+                          size="sm"
+                          pendingLabel="Excluindo..."
+                          confirm={
+                            plaza._count.products > 0
+                              ? `Excluir "${plaza.name}"? Os ${plaza._count.products} produtos desta praça e as campanhas deles também serão apagados.`
+                              : `Excluir a praça "${plaza.name}"?`
+                          }
+                        >
+                          Excluir
+                        </SubmitButton>
+                      </form>
+                    )}
                   </Td>
                 </tr>
               ))}

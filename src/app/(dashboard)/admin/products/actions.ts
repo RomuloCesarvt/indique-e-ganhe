@@ -77,6 +77,11 @@ export async function deleteProduct(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
 
+  // Nunca apaga quem já tem indicações: a exclusão em cascata levaria junto o
+  // histórico de vendas e pagamentos. A tela também esconde o botão.
+  const leads = await prisma.lead.count({ where: { campaign: { productId: id } } });
+  if (leads > 0) return;
+
   await prisma.product.delete({ where: { id } });
   revalidatePath(PATH);
   revalidatePath("/");
