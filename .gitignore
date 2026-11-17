@@ -50,3 +50,6 @@ next-env.d.ts
 # chaves de servico do Firebase: nunca vao para o repositorio
 *-firebase-adminsdk-*.json
 firebase-service-account*.json
+
+# modelo de variaveis: este vai para o repositorio (os .env reais continuam ignorados)
+!.env.example
