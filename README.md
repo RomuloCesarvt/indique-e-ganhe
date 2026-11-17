@@ -76,11 +76,20 @@ um distrato cancela o benefício que ainda não foi pago.
 
 ## Rodando o projeto
 
+Requisitos: **Node 24** (veja `.nvmrc`) e um banco **PostgreSQL**: um local, ou uma
+*branch* do Neon só para desenvolvimento. Nunca aponte o ambiente local para o
+banco de produção.
+
 ```bash
 npm install
-npm run setup   # cria o banco SQLite e popula com dados de demonstração
+cp .env.example .env.local   # preencha DATABASE_URL e DATABASE_URL_UNPOOLED
+npm run setup                # cria as tabelas e carrega a demonstração
 npm run dev
 ```
+
+> `npm run setup` e `npm run db:seed` **apagam todos os dados**. O seed recusa
+> rodar se o `DATABASE_URL` não for local; para liberar de propósito num banco de
+> demonstração remoto, use `ALLOW_SEED_REMOTE=true`.
 
 Abra <http://localhost:3100> (a porta é fixa para não disputar com outros
 projetos na 3000).
@@ -93,7 +102,9 @@ Em desenvolvimento, dá para navegar sem Firebase:
 | <http://localhost:3100/demo/corretor> | Entra como corretor (Carlos Mendes) |
 
 Os atalhos funcionam mesmo já logado, e o menu lateral tem o botão
-**Ver como corretor / Ver como admin**. Tudo isso some em produção.
+**Ver como corretor / Ver como admin**. Tudo isso é **sempre desligado na produção
+da Vercel**, mesmo com `DEMO_MODE=true`: o atalho dá acesso de administrador a
+quem enviar o cookie, então não existe em produção (há testes que travam essa regra).
 
 ### A demonstração
 
@@ -144,6 +155,8 @@ que passa a ter prioridade.
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` / `npm start` | Build e execução em produção |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | Confere os tipos (TypeScript) sem gerar arquivos |
+| `npm test` | Roda os testes (Vitest); `npm run test:watch` fica observando |
 | `npm run db:push` | Aplica o `schema.prisma` no banco |
 | `npm run db:seed` | Repovoa com o cenário de demonstração (apaga os dados atuais) |
 | `npm run db:studio` | Abre o Prisma Studio para inspecionar o banco |
@@ -153,34 +166,36 @@ que passa a ter prioridade.
 
 ## Configuração
 
-O arquivo `.env` guarda tudo. Para desenvolvimento, só o `DATABASE_URL` é
-necessário.
+Todas as variáveis estão documentadas, uma a uma, em [`.env.example`](.env.example).
+Copie para `.env.local` (ignorado pelo Git) e preencha. **Nunca** coloque valores
+reais no `.env.example`: ele vai para o repositório.
 
-```env
-DATABASE_URL="file:./dev.db"
+| Grupo | Variáveis | Sem elas |
+|---|---|---|
+| Banco | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | O sistema não sobe |
+| Login | `NEXT_PUBLIC_FIREBASE_*` (6) e `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Ninguém consegue se cadastrar nem entrar (em desenvolvimento, só o atalho de demonstração) |
+| Régua | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `RESEND_API_KEY`, `EMAIL_FROM` | As mensagens ficam **simuladas** |
+| Agendador | `CRON_SECRET` | `/api/cron/dispatch` recusa chamadas em produção |
+| Links | `NEXT_PUBLIC_APP_URL` | O endereço é deduzido do próprio pedido |
 
-# Login real (Firebase Authentication) — opcional em desenvolvimento
-NEXT_PUBLIC_FIREBASE_API_KEY=""
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=""
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=""
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=""
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=""
-NEXT_PUBLIC_FIREBASE_APP_ID=""
+As variáveis `NEXT_PUBLIC_*` entram na compilação e aparecem no navegador: mudar
+uma delas exige um **novo deploy**. As outras são lidas só no servidor.
 
-# Firebase Admin (servidor) — necessário para o login real
-FIREBASE_CLIENT_EMAIL=""
-FIREBASE_PRIVATE_KEY=""
+### Antes de ir para produção (Vercel)
 
-# Domínio usado ao montar os links copiáveis.
-# Sem isso, o sistema deduz do próprio pedido (funciona bem em localhost).
-NEXT_PUBLIC_APP_URL="https://app.mouraleite.com.br"
-```
-
-### Antes de ir para produção
-
-1. Preencha as credenciais do Firebase (o acesso de demonstração se desativa sozinho fora de desenvolvimento).
-2. Troque o SQLite por PostgreSQL em `prisma/schema.prisma` e rode `prisma migrate deploy`.
-3. Defina `NEXT_PUBLIC_APP_URL` com o domínio real.
+1. **Banco:** `DATABASE_URL` e `DATABASE_URL_UNPOOLED` do Neon, e `npm run db:push`
+   com as duas apontando para o banco certo. O Prisma só lê `.env`; para usar
+   o `.env.local`, carregue-o antes (`set -a && . ./.env.local && set +a`).
+2. **Firebase:** crie um projeto exclusivo, ative **E-mail/senha** em Authentication
+   e registre um app Web. Para gravar as 8 variáveis na Vercel sem copiar à mão:
+   `node scripts/firebase-env.mjs <chave-de-servico.json> <config-web.txt>`
+   (use `--dry` para só conferir). Depois, faça um deploy e **apague o arquivo da chave**.
+3. **Agendador:** defina `CRON_SECRET`. O `vercel.json` chama `/api/cron/dispatch`
+   uma vez por dia (o plano Hobby só aceita isso; em plano Pro dá para encurtar).
+4. **Régua:** preencha as credenciais de WhatsApp e e-mail; sem elas nada sai.
+5. **Modo demonstração:** não defina `DEMO_MODE` em produção. Ele é ignorado lá, mas
+   não deve existir.
+6. **Primeiro administrador:** veja a seção abaixo.
 
 ---
 
@@ -200,6 +215,31 @@ Há dois caminhos, e eles se encontram:
 > **Não esqueça das praças.** Um corretor só enxerga campanhas dos produtos das
 > praças dele. Sem nenhuma praça marcada, o painel dele fica vazio — por isso a
 > tabela mostra o aviso "Nenhuma praça" em amarelo.
+
+### Como criar o primeiro administrador
+
+Não há tela para isso: o primeiro admin nasce de um **pré-cadastro** no banco, com
+id `pending:<e-mail>`, `role = ADMIN` e `approved = true`. Depois, a pessoa:
+
+1. abre `/cadastro` e preenche com **o mesmo e-mail** do pré-cadastro e uma senha;
+2. **confirma o e-mail** pelo link que o Firebase envia (sem isso o pré-cadastro
+   não é assumido: é a trava que impede alguém de tomar o acesso de outra pessoa);
+3. volta ao `/cadastro` e toca em **Já confirmei, continuar**; vê "Cadastro concluído!";
+4. entra em `/login` e cai em `/admin`.
+
+Quem faz login com um e-mail válido mas **sem cadastro concluído** vê um aviso no
+login pedindo para finalizar em `/cadastro`; o sistema não fica em laço.
+
+---
+
+## Verificações automáticas
+
+`.github/workflows/ci.yml` roda a cada envio para a branch principal e em todo pull
+request: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`.
+Não usa credenciais reais (o banco do CI é um endereço de mentira, porque nada
+consulta o banco nessas etapas). Os testes cobrem as regras em `src/lib/` que, se
+quebrarem, custam dinheiro ou segurança: validação de CPF, funil e valor do benefício,
+mensagens da régua, links e a trava do modo demonstração em produção.
 
 ---
 
