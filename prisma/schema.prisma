@@ -54,7 +54,7 @@ model Product {
   tagline     String?  // ex: "Um território para quem enxerga mais longe"
   coverImage  String?  // caminho em /public, ex: /empreendimentos/altavista-clube.jpg
   lotSizeM2   Int?     // metragem mínima dos lotes
-  stage       String   @default("LANCAMENTO") // EM_BREVE | LANCAMENTO | EM_OBRAS | ENTREGUE
+  stage       String   @default("LANCAMENTO") // EM_BREVE | LANCAMENTO | ULTIMAS_UNIDADES | EM_OBRAS | ENTREGUE
   highlights  String?  // diferenciais separados por "|", ex: "Clube completo|Portaria 24h"
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -138,11 +138,12 @@ export function campaignPhase(
 
 /* ------------------------------------------------------------ Empreendimentos */
 
-export type ProductStage = "EM_BREVE" | "LANCAMENTO" | "EM_OBRAS" | "ENTREGUE";
+export type ProductStage = "EM_BREVE" | "LANCAMENTO" | "ULTIMAS_UNIDADES" | "EM_OBRAS" | "ENTREGUE";
 
 export const PRODUCT_STAGE: Record<ProductStage, { label: string; tone: Tone }> = {
   EM_BREVE: { label: "Em breve", tone: "info" },
   LANCAMENTO: { label: "Lançamento", tone: "warning" },
+  ULTIMAS_UNIDADES: { label: "Últimas unidades", tone: "danger" },
   EM_OBRAS: { label: "Em obras", tone: "brand" },
   ENTREGUE: { label: "Entregue", tone: "success" },
 };
