@@ -8,6 +8,7 @@ import { fireLeadEvent } from "@/lib/automation";
 import { referrerAreaPath } from "@/lib/links";
 import { newAccessToken, uniqueCode } from "@/lib/tokens";
 import {
+  cleanText,
   fail,
   isValidCPF,
   isValidEmail,
@@ -38,17 +39,18 @@ export async function submitLead(
   _prev: LeadActionResult | null,
   formData: FormData,
 ): Promise<LeadActionResult> {
-  const name = String(formData.get("name") ?? "").trim();
+  const name = cleanText(formData.get("name"), 140);
   const phone = onlyDigits(String(formData.get("phone") ?? ""));
   const cpf = onlyDigits(String(formData.get("cpf") ?? ""));
-  const referrerName = String(formData.get("referrerName") ?? "").trim().slice(0, 140);
+  const referrerName = cleanText(formData.get("referrerName"), 140);
   const referrerPhone = onlyDigits(String(formData.get("referrerPhone") ?? ""));
-  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 160);
-  const referrerEmail = String(formData.get("referrerEmail") ?? "").trim().toLowerCase().slice(0, 160);
-  const campaignId = String(formData.get("campaignId") ?? "");
-  const brokerRef = String(formData.get("ref") ?? "");
-  const affiliateRef = String(formData.get("aff") ?? "");
-  const indicatorCode = String(formData.get("ind") ?? "").trim().toUpperCase();
+  const email = cleanText(formData.get("email"), 160).toLowerCase();
+  const referrerEmail = cleanText(formData.get("referrerEmail"), 160).toLowerCase();
+  // Identificadores só servem de chave de busca: um teto evita consultas com texto gigante.
+  const campaignId = cleanText(formData.get("campaignId"), 64);
+  const brokerRef = cleanText(formData.get("ref"), 128);
+  const affiliateRef = cleanText(formData.get("aff"), 64);
+  const indicatorCode = cleanText(formData.get("ind"), 32).toUpperCase();
 
   if (name.length < 3) {
     return fail("Informe o nome de quem você está indicando.", {

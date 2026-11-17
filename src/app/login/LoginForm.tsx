@@ -7,6 +7,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { auth } from "@/lib/firebase/config";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/primitives";
+import { safeRedirectPath } from "@/lib/redirect";
 
 export function LoginForm({
   demoEnabled,
@@ -31,7 +32,8 @@ export function LoginForm({
   );
 
   // `/entrar` lê o papel no banco e encaminha para o painel correto.
-  const destination = next && next.startsWith("/") ? next : "/entrar";
+  // `next` vem da URL: só caminhos do próprio site (nunca `//outro-site`).
+  const destination = safeRedirectPath(next);
 
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();

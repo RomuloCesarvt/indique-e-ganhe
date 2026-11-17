@@ -29,14 +29,16 @@ export function isDemoSession(value: string): value is DemoSessionKey {
 
 /**
  * O acesso de demonstração some assim que a aplicação vai para produção —
- * a menos que `DEMO_MODE=true` num deploy que não seja o de produção da Vercel
- * (por exemplo, o de pré-visualização).
+ * a menos que `DEMO_MODE=true` num deploy de PRÉ-VISUALIZAÇÃO da Vercel.
+ *
+ * O atalho dá acesso de ADMIN a quem enviar o cookie fixo, então a regra falha
+ * fechada: só liga quando `VERCEL_ENV` diz explicitamente "preview". Se a
+ * variável não existir (outro provedor, servidor próprio, Docker) ou for
+ * "production", fica desligado, mesmo com `DEMO_MODE=true`.
  */
 export function isDemoLoginEnabled() {
   if (process.env.NODE_ENV !== "production") return true;
-  // O atalho de demonstração dá acesso de ADMIN a quem enviar o cookie fixo.
-  // Nunca vale no ambiente de produção da Vercel, mesmo com DEMO_MODE=true.
-  return process.env.DEMO_MODE === "true" && process.env.VERCEL_ENV !== "production";
+  return process.env.DEMO_MODE === "true" && process.env.VERCEL_ENV === "preview";
 }
 
 export type Session = {

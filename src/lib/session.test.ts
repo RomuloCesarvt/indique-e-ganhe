@@ -28,6 +28,15 @@ describe("isDemoLoginEnabled", () => {
     expect(isDemoLoginEnabled()).toBe(true);
   });
 
+  it("fora da Vercel, em produção, NÃO liga nem com DEMO_MODE=true (falha fechada)", () => {
+    // Sem a variável VERCEL_ENV (outro provedor, servidor próprio, Docker) não dá
+    // para saber que o deploy é de pré-visualização: o padrão tem de ser negar.
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("DEMO_MODE", "true");
+    vi.stubEnv("VERCEL_ENV", "");
+    expect(isDemoLoginEnabled()).toBe(false);
+  });
+
   it("NUNCA liga na produção da Vercel, nem com DEMO_MODE=true", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("DEMO_MODE", "true");

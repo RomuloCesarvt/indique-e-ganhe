@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { fail, isValidCPF, isValidEmail, isValidPhone, succeed } from "./validation";
+import { cleanText, fail, isValidCPF, isValidEmail, isValidPhone, succeed } from "./validation";
+
+describe("cleanText (limite de tamanho nas entradas públicas)", () => {
+  it("tira os espaços das pontas e corta no máximo", () => {
+    expect(cleanText("  Ana Paula  ", 140)).toBe("Ana Paula");
+    expect(cleanText("a".repeat(5000), 140)).toHaveLength(140);
+  });
+
+  it("aceita o que não é texto (campo ausente do formulário)", () => {
+    expect(cleanText(null, 10)).toBe("");
+    expect(cleanText(undefined, 10)).toBe("");
+    expect(cleanText(42, 10)).toBe("42");
+  });
+
+  it("corta depois de tirar os espaços, para não gastar o limite com eles", () => {
+    expect(cleanText("   " + "b".repeat(200), 10)).toBe("b".repeat(10));
+  });
+});
 
 describe("isValidCPF", () => {
   it("aceita um CPF válido, com ou sem máscara", () => {

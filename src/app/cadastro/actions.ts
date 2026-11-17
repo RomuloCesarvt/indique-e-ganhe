@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { onlyDigits } from "@/lib/format";
 import {
+  cleanText,
   fail,
   isValidCPF,
   isValidPhone,
@@ -54,9 +55,10 @@ export async function registerBrokerInDb(data: {
     return fail("Não foi possível confirmar a sua identidade. Entre novamente e tente de novo.");
   }
 
-  const name = data.name.trim();
-  const phone = onlyDigits(data.phone);
-  const cpf = onlyDigits(data.cpf);
+  // A ação é um endpoint HTTP: os campos podem chegar de qualquer tipo e tamanho.
+  const name = cleanText(data.name, 140);
+  const phone = onlyDigits(cleanText(data.phone, 40));
+  const cpf = onlyDigits(cleanText(data.cpf, 40));
 
   if (name.length < 3) {
     return fail("Informe seu nome completo.", { name: "Nome muito curto." });

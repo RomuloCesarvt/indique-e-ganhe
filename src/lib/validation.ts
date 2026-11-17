@@ -27,6 +27,15 @@ export function isValidCPF(value: string | null | undefined) {
   return true;
 }
 
+/**
+ * Texto de entrada pública: sem espaços nas pontas e com tamanho máximo.
+ * Sem o limite, um formulário aberto aceita até o teto do corpo do pedido
+ * (cerca de 1 MB por campo) e esse texto vai parar no banco, nas telas e nos CSV.
+ */
+export function cleanText(value: unknown, max: number) {
+  return String(value ?? "").trim().slice(0, max);
+}
+
 /** Telefone brasileiro com DDD: 10 dígitos (fixo) ou 11 (celular). */
 export function isValidPhone(value: string | null | undefined) {
   const digits = onlyDigits(value);
