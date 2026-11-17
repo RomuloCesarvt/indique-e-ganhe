@@ -16,8 +16,9 @@ import { BrandStripe, Leaves, ProductCover } from "@/components/brand";
  * corretor.
  */
 
-// A vitrine muda pouco; regenerar a cada minuto evita consultar o banco a cada visita.
-export const revalidate = 60;
+// Sempre lida do banco: com cache, o primeiro F5 depois de mudar uma fase, um
+// prêmio ou uma campanha no painel ainda mostrava a versão antiga.
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const campaigns = await prisma.campaign.findMany({

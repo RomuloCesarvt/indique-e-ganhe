@@ -58,8 +58,20 @@ export function ButtonLink({
   size?: Size;
   children: ReactNode;
 }) {
+  const classes = cx(buttonClass(variant, size), className);
+
+  // Âncora na mesma página (#secao): o <a> nativo rola na hora. Pelo <Link> do
+  // Next a navegação passa pelo roteador do cliente e a rolagem demorava.
+  if (typeof rest.href === "string" && rest.href.startsWith("#")) {
+    return (
+      <a href={rest.href} className={classes}>
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <Link {...rest} className={cx(buttonClass(variant, size), className)}>
+    <Link {...rest} className={classes}>
       {children}
     </Link>
   );
