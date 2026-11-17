@@ -63,6 +63,21 @@ export function RegisterForm() {
       });
 
       if (!result.ok) {
+        if (result.errors?._code === "email_unverified") {
+          // O pré-cadastro só vale com o e-mail confirmado: reenvia o link na hora.
+          let resent = true;
+          try {
+            await sendEmailVerification(credential.user);
+          } catch {
+            resent = false; // limite de reenvios do Firebase: o link anterior continua válido
+          }
+          setMessage(
+            resent
+              ? `Reenviamos o link de confirmação para ${form.email}. Abra o e-mail (veja também o spam), clique no link e depois clique em Criar minha conta de novo.`
+              : `Já enviamos o link de confirmação para ${form.email} há pouco. Procure na caixa de entrada e no spam, clique no link e depois clique em Criar minha conta de novo.`,
+          );
+          return;
+        }
         setMessage(result.message);
         setErrors(result.errors ?? {});
         return;

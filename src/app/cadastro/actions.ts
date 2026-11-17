@@ -80,8 +80,10 @@ export async function registerBrokerInDb(data: {
     const isPreRegistration = existing.id.startsWith("pending:");
 
     if (isPreRegistration && !emailVerified) {
+      // `_code` avisa a tela para reenviar o e-mail de confirmação sozinha.
       return fail(
-        "Este e-mail tem um pré-cadastro da Moura Leite. Confirme o e-mail pelo link que enviamos e clique em Concluir cadastro de novo.",
+        "Este e-mail tem um pré-cadastro da Moura Leite. Confirme o e-mail pelo link que enviamos e clique em Criar minha conta de novo.",
+        { _code: "email_unverified" },
       );
     }
 
