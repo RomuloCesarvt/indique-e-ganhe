@@ -68,7 +68,12 @@ export async function getSession(): Promise<Session | null> {
       email: claims.email ?? "",
       name: claims.name,
     };
-  } catch {
+  } catch (error) {
+    // Cookie vencido é normal; falha ao iniciar o Firebase Admin não é: registra para diagnóstico.
+    const code = (error as { code?: string }).code ?? "";
+    if (code !== "auth/session-cookie-expired" && code !== "auth/argument-error") {
+      console.error("[sessão] falha ao verificar o cookie:", code || (error instanceof Error ? error.message : error));
+    }
     return null;
   }
 }

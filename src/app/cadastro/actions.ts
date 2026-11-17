@@ -33,14 +33,24 @@ export async function registerBrokerInDb(data: {
   let uid: string;
   let email: string;
   let emailVerified: boolean;
+  let adminAuth: Awaited<typeof import("@/lib/firebase/admin")>["adminAuth"];
   try {
-    const { adminAuth } = await import("@/lib/firebase/admin");
+    ({ adminAuth } = await import("@/lib/firebase/admin"));
+  } catch (error) {
+    // Credenciais do servidor ausentes ou inválidas (FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY).
+    console.error("[cadastro] Firebase Admin não inicializou:", error instanceof Error ? error.message : error);
+    return fail("O servidor ainda não está configurado para o login. Avise a administração.");
+  }
+
+  try {
     const decoded = await adminAuth.verifyIdToken(data.idToken);
     if (!decoded.email) return fail("Sua conta não tem e-mail.");
     uid = decoded.uid;
     email = decoded.email.trim().toLowerCase();
     emailVerified = decoded.email_verified === true;
-  } catch {
+  } catch (error) {
+    const code = (error as { code?: string }).code ?? "desconhecido";
+    console.error(`[cadastro] token recusado (${code}):`, error instanceof Error ? error.message : error);
     return fail("Não foi possível confirmar a sua identidade. Entre novamente e tente de novo.");
   }
 
