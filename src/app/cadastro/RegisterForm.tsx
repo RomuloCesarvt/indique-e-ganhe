@@ -76,7 +76,15 @@ export function RegisterForm() {
           ? "Este e-mail já está em uso. Tente entrar."
           : code === "auth/weak-password"
             ? "Escolha uma senha mais forte."
-            : "Não foi possível criar a conta. Tente novamente em instantes.",
+            : code === "auth/operation-not-allowed"
+              ? "O cadastro por e-mail e senha ainda não foi ativado no Firebase. Avise a administração."
+              : code === "auth/invalid-api-key" || code === "auth/api-key-not-valid.-please-pass-a-valid-api-key."
+                ? "O login ainda não foi configurado neste ambiente (chave do Firebase). Avise a administração."
+                : code === "auth/network-request-failed"
+                  ? "Sem conexão com o servidor de login. Verifique a internet e tente de novo."
+                  : code === "auth/invalid-credential" || code === "auth/wrong-password"
+                    ? "Este e-mail já tem conta, mas a senha não confere. Use a senha que você criou."
+                    : "Não foi possível criar a conta. Tente novamente em instantes.",
       );
     } finally {
       setLoading(false);

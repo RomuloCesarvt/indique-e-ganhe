@@ -46,3 +46,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# chaves de servico do Firebase: nunca vao para o repositorio
+*-firebase-adminsdk-*.json
+firebase-service-account*.json
