@@ -15,8 +15,10 @@ import {
 import { formatBRL, formatDate, formatPhone } from "@/lib/format";
 import { affiliateAreaPath, getBaseUrl, referrerAreaPath } from "@/lib/links";
 import {
+  countByKind,
   filterMembers,
   getNetworkPanel,
+  type KindCount,
   originBarItems,
   rankMembers,
   type NetworkFilter,
@@ -58,14 +60,17 @@ export default async function NetworkAdminPage({
   searchParams: Promise<PageParams>;
 }) {
   const { aba, ...filter } = await searchParams;
-  const tab = aba === "corretores" || aba === "pessoas" ? aba : "resumo";
+  const tab = aba === "corretores" || aba === "pessoas" || aba === "contagem" ? aba : "resumo";
 
   const [panel, baseUrl] = await Promise.all([getNetworkPanel(), getBaseUrl()]);
   const { totals } = panel;
 
   const ranked = rankMembers(panel.members);
   const filtered = rankMembers(filterMembers(panel.members, filter));
-  const hasFilters = Boolean(filter.q || filter.tipo || filter.corretor);
+  const hasFilters = Boolean(
+    filter.q || filter.tipo || filter.corretor || filter.praca || filter.campanha,
+  );
+  const filteredCount = countByKind(filtered);
   const networkShare = totals.allLeads
     ? Math.round((totals.network.leads / totals.allLeads) * 100)
     : 0;
@@ -105,6 +110,11 @@ export default async function NetworkAdminPage({
             href: "/admin/rede?aba=corretores",
             active: tab === "corretores",
             count: panel.brokers.length,
+          },
+          {
+            label: "Por praça e campanha",
+            href: "/admin/rede?aba=contagem",
+            active: tab === "contagem",
           },
           {
             label: "Pessoas",
@@ -274,11 +284,51 @@ export default async function NetworkAdminPage({
         </Section>
       )}
 
+      {/* ============================================= Por praça e campanha */}
+      {tab === "contagem" && (
+        <>
+          <Section
+            title="Por praça"
+            description="Quantas pessoas da rede atuam em cada praça: as que têm corretor responsável na praça e as que já indicaram numa campanha dela. Quem atua em duas praças conta nas duas."
+          >
+            <CountTable
+              rows={panel.plazas.map((plaza) => ({
+                key: plaza.id,
+                label: plaza.name,
+                people: plaza.people,
+                href: `/admin/rede?aba=pessoas&praca=${encodeURIComponent(plaza.id)}`,
+              }))}
+              firstColumn="Praça"
+              empty="Nenhuma praça cadastrada."
+            />
+          </Section>
+
+          <Section
+            title="Por campanha"
+            description="Quantas pessoas da rede já indicaram alguém em cada campanha, e quantas indicações isso gerou. O link de quem indica vale para qualquer campanha; aqui conta quem efetivamente indicou."
+          >
+            <CountTable
+              rows={panel.campaigns.map((campaign) => ({
+                key: campaign.id,
+                label: campaign.title,
+                sublabel: `${campaign.product} · ${campaign.plaza}`,
+                people: campaign.people,
+                extra: campaign.networkLeads,
+                href: `/admin/rede?aba=pessoas&campanha=${encodeURIComponent(campaign.id)}`,
+              }))}
+              firstColumn="Campanha"
+              extraColumn="Indicações da rede"
+              empty="Nenhuma campanha cadastrada."
+            />
+          </Section>
+        </>
+      )}
+
       {/* =========================================================== Pessoas */}
       {tab === "pessoas" && (
         <Section
           title={`Pessoas da rede${hasFilters ? ` · ${filtered.length} de ${panel.members.length}` : ""}`}
-          description="Ordenadas por vendas. Filtre por tipo ou corretor, e abra a área para ver exatamente o que a pessoa vê."
+          description="Ordenadas por vendas. Busque por nome, código ou telefone e filtre por tipo, corretor, praça ou campanha. Abra a área para ver exatamente o que a pessoa vê."
         >
           <Card>
             <form
@@ -320,6 +370,32 @@ export default async function NetworkAdminPage({
                 ))}
                 <option value="none">Sem corretor (pela página)</option>
               </select>
+              <select
+                name="praca"
+                defaultValue={filter.praca ?? ""}
+                aria-label="Filtrar por praça"
+                className="field w-auto max-w-48"
+              >
+                <option value="">Todas as praças</option>
+                {panel.plazas.map((plaza) => (
+                  <option key={plaza.id} value={plaza.id}>
+                    {plaza.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                name="campanha"
+                defaultValue={filter.campanha ?? ""}
+                aria-label="Filtrar por campanha"
+                className="field w-auto max-w-72"
+              >
+                <option value="">Todas as campanhas</option>
+                {panel.campaigns.map((campaign) => (
+                  <option key={campaign.id} value={campaign.id}>
+                    {campaign.plaza} · {campaign.title}
+                  </option>
+                ))}
+              </select>
               <Button type="submit" variant="secondary">
                 <ListFilter className="h-4 w-4" strokeWidth={1.9} />
                 Filtrar
@@ -333,6 +409,15 @@ export default async function NetworkAdminPage({
                 </Link>
               )}
             </form>
+
+            <p className="border-b border-ink-100 px-6 py-3 text-sm text-ink-600" aria-live="polite">
+              <b className="text-ink-900">{filteredCount.total}</b>{" "}
+              {filteredCount.total === 1 ? "pessoa" : "pessoas"}
+              {hasFilters ? " com esses filtros" : " na rede"}:{" "}
+              {filteredCount.CLIENTE} {filteredCount.CLIENTE === 1 ? "cliente promotor" : "clientes promotores"} ·{" "}
+              {filteredCount.PARCEIRO} {filteredCount.PARCEIRO === 1 ? "afiliado" : "afiliados"} ·{" "}
+              {filteredCount.INDICADOR} {filteredCount.INDICADOR === 1 ? "indicador avulso" : "indicadores avulsos"}
+            </p>
 
             {filtered.length === 0 ? (
               <EmptyState
@@ -450,5 +535,81 @@ export default async function NetworkAdminPage({
         </Section>
       )}
     </>
+  );
+}
+
+/**
+ * Tabela de contagem da rede: uma linha por praça ou campanha, com quantas
+ * pessoas de cada tipo e o link para ver a lista filtrada.
+ */
+function CountTable({
+  rows,
+  firstColumn,
+  extraColumn,
+  empty,
+}: {
+  rows: Array<{
+    key: string;
+    label: string;
+    sublabel?: string;
+    people: KindCount;
+    extra?: number;
+    href: string;
+  }>;
+  firstColumn: string;
+  extraColumn?: string;
+  empty: string;
+}) {
+  return (
+    <Card>
+      {rows.length === 0 ? (
+        <EmptyState icon={<Users className="h-5 w-5" />} title={empty} />
+      ) : (
+        <TableWrap>
+          <thead>
+            <tr>
+              <Th>{firstColumn}</Th>
+              <Th align="center">Clientes promotores</Th>
+              <Th align="center">Afiliados</Th>
+              <Th align="center">Indicadores</Th>
+              <Th align="center">Total</Th>
+              {extraColumn && <Th align="right">{extraColumn}</Th>}
+              <Th align="right" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <Td>
+                  <div className="font-medium text-ink-900">{row.label}</div>
+                  {row.sublabel && <div className="text-xs text-ink-500">{row.sublabel}</div>}
+                </Td>
+                <Td align="center" className="tabular-nums">{row.people.CLIENTE}</Td>
+                <Td align="center" className="tabular-nums">{row.people.PARCEIRO}</Td>
+                <Td align="center" className="tabular-nums">{row.people.INDICADOR}</Td>
+                <Td align="center" className="font-semibold tabular-nums text-forest-900">
+                  {row.people.total}
+                </Td>
+                {extraColumn && (
+                  <Td align="right" className="tabular-nums">{row.extra ?? 0}</Td>
+                )}
+                <Td align="right">
+                  {row.people.total > 0 ? (
+                    <Link
+                      href={row.href}
+                      className="whitespace-nowrap text-xs font-semibold text-forest-700 hover:text-forest-900"
+                    >
+                      Ver pessoas →
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-ink-400">—</span>
+                  )}
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </TableWrap>
+      )}
+    </Card>
   );
 }

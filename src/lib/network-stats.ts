@@ -63,6 +63,14 @@ export type NetworkMemberRow = {
   accessToken: string;
   createdAt: Date;
   totals: RewardTotals;
+  /**
+   * Praças em que a pessoa atua: as que o corretor responsável atende e as das
+   * campanhas em que ela já indicou. Um corretor de duas praças conta a pessoa
+   * nas duas.
+   */
+  plazaIds: string[];
+  /** Campanhas em que a pessoa já indicou alguém. */
+  campaignIds: string[];
 };
 
 const leadSelect = {
@@ -71,20 +79,36 @@ const leadSelect = {
   campaign: { select: { rewardAmountBrl: true } },
 } satisfies Prisma.LeadSelect;
 
+/** Para as pessoas da rede: além do valor, a campanha e a praça de cada indicação. */
+const memberLeadSelect = {
+  status: true,
+  paymentStatus: true,
+  campaignId: true,
+  campaign: { select: { rewardAmountBrl: true, product: { select: { plazaId: true } } } },
+} satisfies Prisma.LeadSelect;
+
+const unique = (values: Array<string | null | undefined>) =>
+  [...new Set(values.filter((value): value is string => Boolean(value)))];
+
 export async function getNetworkPanel() {
-  const [affiliates, referrers, leads, brokers] = await Promise.all([
+  const plazaSelect = { plazas: { select: { plazaId: true } } } as const;
+
+  const [affiliates, referrers, leads, brokers, plazas, campaigns] = await Promise.all([
     prisma.affiliate.findMany({
       include: {
-        user: { select: { id: true, name: true, email: true } },
+        user: { select: { id: true, name: true, email: true, ...plazaSelect } },
         purchasedProduct: { select: { name: true } },
-        leads: { select: leadSelect },
+        leads: { select: memberLeadSelect },
       },
       orderBy: { createdAt: "desc" },
     }),
     prisma.referrer.findMany({
       include: {
         leads: {
-          select: { ...leadSelect, broker: { select: { id: true, name: true, email: true } } },
+          select: {
+            ...memberLeadSelect,
+            broker: { select: { id: true, name: true, email: true, ...plazaSelect } },
+          },
         },
       },
       orderBy: { createdAt: "desc" },
@@ -92,6 +116,7 @@ export async function getNetworkPanel() {
     prisma.lead.findMany({
       select: {
         ...leadSelect,
+        campaignId: true,
         brokerId: true,
         affiliateId: true,
         referrerId: true,
@@ -102,6 +127,11 @@ export async function getNetworkPanel() {
       where: { role: "BROKER" },
       select: { id: true, name: true, email: true },
       orderBy: { name: "asc" },
+    }),
+    prisma.plaza.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    prisma.campaign.findMany({
+      select: { id: true, title: true, product: { select: { name: true, plaza: { select: { name: true } } } } },
+      orderBy: [{ product: { plaza: { name: "asc" } } }, { title: "asc" }],
     }),
   ]);
 
@@ -130,6 +160,11 @@ export async function getNetworkPanel() {
       accessToken: affiliate.accessToken,
       createdAt: affiliate.createdAt,
       totals: rewardTotals(affiliate.leads),
+      plazaIds: unique([
+        ...affiliate.user.plazas.map((plaza) => plaza.plazaId),
+        ...affiliate.leads.map((lead) => lead.campaign.product.plazaId),
+      ]),
+      campaignIds: unique(affiliate.leads.map((lead) => lead.campaignId)),
     };
   });
 
@@ -156,6 +191,11 @@ export async function getNetworkPanel() {
       accessToken: referrer.accessToken,
       createdAt: referrer.createdAt,
       totals: rewardTotals(referrer.leads),
+      plazaIds: unique([
+        ...referrer.leads.flatMap((lead) => lead.broker?.plazas.map((plaza) => plaza.plazaId) ?? []),
+        ...referrer.leads.map((lead) => lead.campaign.product.plazaId),
+      ]),
+      campaignIds: unique(referrer.leads.map((lead) => lead.campaignId)),
     };
   });
 
@@ -204,10 +244,30 @@ export async function getNetworkPanel() {
     })
     .sort((a, b) => b.network.leads - a.network.leads || b.own.leads - a.own.leads);
 
+  /* ------------------------------------------------- Praças e campanhas */
+
+  const plazaRows = plazas.map((plaza) => ({
+    id: plaza.id,
+    name: plaza.name,
+    people: countByKind(members.filter((member) => member.plazaIds.includes(plaza.id))),
+  }));
+
+  const campaignRows = campaigns.map((campaign) => ({
+    id: campaign.id,
+    title: campaign.title,
+    product: campaign.product.name,
+    plaza: campaign.product.plaza.name,
+    people: countByKind(members.filter((member) => member.campaignIds.includes(campaign.id))),
+    /** Indicações da rede (cliente promotor, afiliado ou indicador) nesta campanha. */
+    networkLeads: leads.filter((lead) => lead.campaignId === campaign.id && isNetworkLead(lead)).length,
+  }));
+
   return {
     members,
     origins,
     brokers: brokerRows,
+    plazas: plazaRows,
+    campaigns: campaignRows,
     totals: {
       clients: affiliateRows.filter((member) => member.kind === "CLIENTE").length,
       partners: affiliateRows.filter((member) => member.kind === "PARCEIRO").length,
@@ -233,7 +293,24 @@ export function originBarItems(origins: NetworkPanel["origins"]) {
     }));
 }
 
-export type NetworkFilter = { tipo?: string; corretor?: string; q?: string };
+/** Quantas pessoas de cada tipo há numa lista. */
+export function countByKind(members: Array<Pick<NetworkMemberRow, "kind">>) {
+  const count = { CLIENTE: 0, PARCEIRO: 0, INDICADOR: 0, total: members.length };
+  for (const member of members) count[member.kind] += 1;
+  return count;
+}
+
+export type KindCount = ReturnType<typeof countByKind>;
+
+export type NetworkFilter = {
+  tipo?: string;
+  corretor?: string;
+  q?: string;
+  /** id da praça: quem atua nela (corretor responsável ou campanhas em que indicou). */
+  praca?: string;
+  /** id da campanha: quem já indicou alguém nela. */
+  campanha?: string;
+};
 
 /** Filtros da tabela da rede. `corretor=none` traz quem não tem corretor. */
 export function filterMembers(members: NetworkMemberRow[], filter: NetworkFilter) {
@@ -243,6 +320,8 @@ export function filterMembers(members: NetworkMemberRow[], filter: NetworkFilter
 
   return members.filter((member) => {
     if (filter.tipo && member.kind !== filter.tipo) return false;
+    if (filter.praca && !member.plazaIds.includes(filter.praca)) return false;
+    if (filter.campanha && !member.campaignIds.includes(filter.campanha)) return false;
     if (filter.corretor) {
       const matchesBroker =
         filter.corretor === "none"

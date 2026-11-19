@@ -26,6 +26,8 @@ export async function GET(request: Request) {
     q: url.searchParams.get("q") ?? undefined,
     tipo: url.searchParams.get("tipo") ?? undefined,
     corretor: url.searchParams.get("corretor") ?? undefined,
+    praca: url.searchParams.get("praca") ?? undefined,
+    campanha: url.searchParams.get("campanha") ?? undefined,
   };
 
   const panel = await getNetworkPanel();
