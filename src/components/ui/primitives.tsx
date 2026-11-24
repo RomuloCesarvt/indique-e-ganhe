@@ -309,6 +309,34 @@ export function Section({
   );
 }
 
+/**
+ * Grupo de campos de um formulário: junta o que é do mesmo assunto (ex.:
+ * "Benefício" ou "Vigência") num bloco com título, para o formulário não virar
+ * uma lista corrida de campos.
+ */
+export function FormGroup({
+  title,
+  description,
+  children,
+  className,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <fieldset className={cx("rounded-2xl border border-ink-200/70 bg-sand-50/60 p-4 sm:p-5", className)}>
+      <legend className="sr-only">{title}</legend>
+      <div className="mb-4">
+        <p className="text-sm font-semibold text-forest-900">{title}</p>
+        {description && <p className="mt-0.5 text-xs text-ink-500">{description}</p>}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    </fieldset>
+  );
+}
+
 /* ----------------------------------------------------------------- Tabs */
 
 /**
