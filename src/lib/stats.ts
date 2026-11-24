@@ -13,7 +13,11 @@ import { FUNNEL_ORDER, LEAD_STATUS, type LeadStatus } from "./domain";
 
 export type Overview = Awaited<ReturnType<typeof getOverview>>;
 
-export async function getOverview(where: Prisma.LeadWhereInput = {}) {
+export async function getOverview(
+  where: Prisma.LeadWhereInput = {},
+  /** Dias da série diária (padrão 14) — o painel do admin usa 30. */
+  { days = DAYS }: { days?: number } = {},
+) {
   const leads = await prisma.lead.findMany({
     where,
     select: {
@@ -59,8 +63,20 @@ export async function getOverview(where: Prisma.LeadWhereInput = {}) {
     rewards: { awarded, releasable, pending, totalOwed: releasable + pending },
     /** Etapas do funil, do topo até a venda. */
     funnel: buildFunnel(byStatus),
-    daily: buildDailySeries(leads.map((l) => l.createdAt)),
+    daily: buildDailySeries(leads.map((l) => l.createdAt), days),
+    /** Indicações no período anterior de mesmo tamanho, para comparar. */
+    previousPeriod: countBetween(leads.map((l) => l.createdAt), days * 2, days),
   };
+}
+
+/** Quantas datas caem entre `fromDaysAgo` (inclusive) e `toDaysAgo` (exclusive) dias atrás. */
+export function countBetween(dates: Date[], fromDaysAgo: number, toDaysAgo: number, now = new Date()) {
+  const today = startOfDay(now);
+  const start = new Date(today);
+  start.setDate(start.getDate() - (fromDaysAgo - 1));
+  const end = new Date(today);
+  end.setDate(end.getDate() - (toDaysAgo - 1));
+  return dates.filter((date) => date >= start && date < end).length;
 }
 
 /**
@@ -83,11 +99,11 @@ function buildFunnel(byStatus: Record<LeadStatus, number>) {
 
 const DAYS = 14;
 
-function buildDailySeries(dates: Date[]) {
+export function buildDailySeries(dates: Date[], days = DAYS, now = new Date()) {
   const buckets = new Map<string, number>();
-  const today = startOfDay(new Date());
+  const today = startOfDay(now);
 
-  for (let i = DAYS - 1; i >= 0; i--) {
+  for (let i = days - 1; i >= 0; i--) {
     const day = new Date(today);
     day.setDate(day.getDate() - i);
     buckets.set(day.toISOString().slice(0, 10), 0);
