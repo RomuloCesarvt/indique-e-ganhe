@@ -514,7 +514,7 @@ export async function GuidePage(args: Args) {
                 {portal.active.map((campaign) => {
                   const highlights = parseHighlights(campaign.product.highlights).slice(0, 3);
                   return (
-                    <div key={campaign.id} className="rounded-2xl border border-ink-300/80 bg-white p-5">
+                    <div key={campaign.id} className="rounded-2xl border border-ink-200 bg-white p-5">
                       <p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-500">{campaign.product.plaza.name}</p>
                       <p className="mt-1 font-display text-xl text-forest-900">{campaign.product.name}</p>
                       {highlights.length > 0 && (

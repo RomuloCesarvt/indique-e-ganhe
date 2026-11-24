@@ -77,7 +77,7 @@ export default async function CampaignsPage() {
               return (
                 <li
                   key={campaign.id}
-                  className="overflow-hidden rounded-2xl border border-ink-300/80 bg-white shadow-soft"
+                  className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft"
                 >
                   {/* Nome, situação e ações */}
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink-100 bg-sand-50/60 px-5 py-4">

@@ -226,7 +226,7 @@ export default async function BrokerDashboardPage() {
               <Link
                 key={shortcut.href}
                 href={shortcut.href}
-                className="group flex items-center gap-4 rounded-2xl border border-ink-300/80 bg-white p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
+                className="group flex items-center gap-4 rounded-2xl border border-ink-200 bg-white p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sand-100 text-forest-600 transition-colors group-hover:bg-forest-800 group-hover:text-sun-300">
                   <Icon className="h-5 w-5" strokeWidth={1.8} />
@@ -372,7 +372,7 @@ export default async function BrokerDashboardPage() {
         {expired.length > 0 && (
           <div className="mt-10">
             <h3 className="text-sm font-semibold text-ink-500">Campanhas encerradas</h3>
-            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl border border-ink-300/80 bg-white">
+            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl border border-ink-200 bg-white">
               {expired.map(({ campaign }) => (
                 <li
                   key={campaign.id}

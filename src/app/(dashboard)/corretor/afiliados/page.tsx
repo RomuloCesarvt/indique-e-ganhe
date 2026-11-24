@@ -149,7 +149,7 @@ export default async function AffiliatesPage() {
           {AFFILIATE_AREA.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="flex gap-4 rounded-2xl border border-ink-300/80 bg-white p-5">
+              <div key={item.title} className="flex gap-4 rounded-2xl border border-ink-200 bg-white p-5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sun-100 text-sun-700">
                   <Icon className="h-5 w-5" strokeWidth={1.8} />
                 </span>

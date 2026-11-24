@@ -233,7 +233,7 @@ export default async function HowToIndicatePage() {
       >
         <div className="grid gap-6 md:grid-cols-3">
           {previews.map((preview) => (
-            <div key={preview.label} className="flex flex-col rounded-2xl border border-ink-300/80 bg-white p-6 shadow-soft">
+            <div key={preview.label} className="flex flex-col rounded-2xl border border-ink-200 bg-white p-6 shadow-soft">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sand-100 text-forest-600">
                 <UserRound className="h-5 w-5" strokeWidth={1.8} />
               </span>
@@ -276,7 +276,7 @@ export default async function HowToIndicatePage() {
       >
         <ul className="grid gap-3 md:grid-cols-2">
           {GOOD_PRACTICES.map((item, index) => (
-            <li key={item} className="flex gap-3 rounded-2xl border border-ink-300/80 bg-white px-5 py-4 text-sm text-ink-700">
+            <li key={item} className="flex gap-3 rounded-2xl border border-ink-200 bg-white px-5 py-4 text-sm text-ink-700">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest-50 text-xs font-bold text-forest-700">
                 {index + 1}
               </span>

@@ -44,7 +44,7 @@ export function MemberCard({
     .join("");
 
   return (
-    <article className="flex flex-col rounded-2xl border border-ink-300/80 bg-white p-5 shadow-soft">
+    <article className="flex flex-col rounded-2xl border border-ink-200 bg-white p-5 shadow-soft">
       <div className="flex items-start gap-3">
         <span
           className={cx(

@@ -95,7 +95,7 @@ export default async function LeadsPage({
         title="Buscar e filtrar"
         description="Por nome, telefone, CPF, situação, benefício ou campanha."
       >
-        <div className="rounded-2xl border border-ink-300/80 bg-white p-3 shadow-soft">
+        <div className="rounded-2xl border border-ink-200 bg-white p-3 shadow-soft">
           <Suspense fallback={<div className="h-10" />}>
             <LeadFilters campaigns={campaigns} />
           </Suspense>
@@ -129,7 +129,7 @@ export default async function LeadsPage({
               return (
                 <li
                   key={lead.id}
-                  className="overflow-hidden rounded-2xl border border-ink-300/80 bg-white shadow-soft"
+                  className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft"
                 >
                   {/* Quem foi indicado e em que situação está */}
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink-100 bg-sand-50/60 px-5 py-4">

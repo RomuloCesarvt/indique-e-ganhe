@@ -61,7 +61,7 @@ export function NotificationBell({ items }: { items: NotificationItem[] }) {
         <div
           role="dialog"
           aria-label="Notificações"
-          className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink-300/80 bg-white shadow-lift"
+          className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-lift"
         >
           <p className="border-b border-ink-100 px-5 py-3.5 text-sm font-semibold text-forest-900">Notificações</p>
           {items.length === 0 ? (

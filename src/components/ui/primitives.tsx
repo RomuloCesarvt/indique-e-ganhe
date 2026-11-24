@@ -18,7 +18,7 @@ export function Card({
   return (
     <section
       className={cx(
-        "overflow-hidden rounded-2xl border border-ink-300/80 bg-white shadow-soft",
+        "overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-soft",
         className,
       )}
     >
@@ -284,7 +284,7 @@ export function Section({
     <section
       id={id}
       className={cx(
-        "mt-8 scroll-mt-6 rounded-3xl border border-ink-300/60 bg-sand-50/70 p-4 first:mt-0 sm:p-6",
+        "mt-8 scroll-mt-6 rounded-3xl border border-ink-200 bg-sand-50/70 p-4 first:mt-0 sm:p-6",
         className,
       )}
     >
@@ -351,7 +351,7 @@ export function Tabs({
   return (
     <nav
       aria-label="Seções desta página"
-      className="mb-10 flex w-full flex-wrap gap-1 rounded-2xl border border-ink-300/80 bg-white p-1.5 shadow-soft sm:inline-flex sm:w-auto"
+      className="mb-10 flex w-full flex-wrap gap-1 rounded-2xl border border-ink-200 bg-white p-1.5 shadow-soft sm:inline-flex sm:w-auto"
     >
       {items.map((item) => (
         <Link
