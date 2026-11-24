@@ -57,7 +57,8 @@ export function StatCard({
       </div>
       <p
         className={cx(
-          "relative mt-3 font-display text-3xl tracking-tight",
+          // Valores em reais ("R$ 12.500,00") não podem ser cortados: quebram em vez de vazar.
+          "relative mt-3 font-display text-2xl leading-tight tracking-tight tabular-nums [overflow-wrap:anywhere] 2xl:text-3xl",
           accent ? "text-white" : "text-forest-900",
         )}
       >

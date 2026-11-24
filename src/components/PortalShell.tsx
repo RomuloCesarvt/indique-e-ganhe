@@ -82,9 +82,11 @@ export function PortalShell({
             <Link
               key={item.href}
               href={item.href}
+              title={item.hint}
+              aria-current={isActive ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
               className={cx(
-                "group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all",
+                "group flex items-center gap-3 rounded-xl px-3 py-2 transition-all",
                 isActive
                   ? "bg-forest-900 text-white shadow-soft"
                   : "text-ink-700 hover:bg-sand-100 hover:text-forest-900",
@@ -100,17 +102,7 @@ export function PortalShell({
               >
                 <Icon className="h-4 w-4" strokeWidth={1.9} />
               </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{item.name}</span>
-                <span
-                  className={cx(
-                    "block truncate text-[11px]",
-                    isActive ? "text-forest-200" : "text-ink-400",
-                  )}
-                >
-                  {item.hint}
-                </span>
-              </span>
+              <span className="truncate text-sm font-semibold">{item.name}</span>
             </Link>
           );
         })}

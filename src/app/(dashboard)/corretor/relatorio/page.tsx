@@ -59,7 +59,7 @@ export default async function BrokerReportPage() {
         title="Números"
         description="Indicações e vendas incluem sua rede; o saldo é só do seu link direto."
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Indicações atendidas"
             value={network.total}
@@ -81,40 +81,6 @@ export default async function BrokerReportPage() {
             value={formatBRL(network.rewards.awarded - own.rewards.awarded)}
             hint={`Você já recebeu ${formatBRL(own.rewards.awarded)}`}
           />
-        </div>
-      </Section>
-
-      <Section
-        title="Andamento"
-        description="Em que etapa estão as indicações e o ritmo dos últimos dias."
-      >
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader
-              title="Etapas"
-              description="Quantas indicações chegaram a cada ponto do funil."
-            />
-            <CardBody>
-              {network.total === 0 ? (
-                <EmptyState
-                  title="Sem indicações ainda"
-                  description="Compartilhe o link de uma campanha para começar."
-                />
-              ) : (
-                <FunnelChart steps={network.funnel} />
-              )}
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader title="Ritmo" description="Últimos 14 dias." />
-            <CardBody>
-              <DailyColumns
-                points={network.daily}
-                emptyLabel="Nenhuma indicação nos últimos 14 dias."
-              />
-            </CardBody>
-          </Card>
         </div>
       </Section>
 
@@ -204,6 +170,40 @@ export default async function BrokerReportPage() {
             </TableWrap>
           )}
         </Card>
+      </Section>
+
+      <Section
+        title="Andamento"
+        description="Em que etapa estão as indicações e o ritmo dos últimos dias."
+      >
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader
+              title="Etapas"
+              description="Quantas indicações chegaram a cada ponto do funil."
+            />
+            <CardBody>
+              {network.total === 0 ? (
+                <EmptyState
+                  title="Sem indicações ainda"
+                  description="Compartilhe o link de uma campanha para começar."
+                />
+              ) : (
+                <FunnelChart steps={network.funnel} />
+              )}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Ritmo" description="Últimos 14 dias." />
+            <CardBody>
+              <DailyColumns
+                points={network.daily}
+                emptyLabel="Nenhuma indicação nos últimos 14 dias."
+              />
+            </CardBody>
+          </Card>
+        </div>
       </Section>
     </>
   );

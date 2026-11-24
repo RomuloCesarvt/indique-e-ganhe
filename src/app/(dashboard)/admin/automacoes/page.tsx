@@ -309,7 +309,7 @@ async function Messages() {
 
   return (
     <>
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Na fila" value={countOf("PENDING")} hint="Esperando a hora de sair" accent />
         <StatCard label="Enviadas" value={countOf("SENT")} hint="Entregues ao provedor" />
         <StatCard label="Simuladas" value={countOf("SIMULATED")} hint="Sem WhatsApp/e-mail ligado" />

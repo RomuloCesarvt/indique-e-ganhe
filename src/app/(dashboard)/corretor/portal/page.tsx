@@ -206,7 +206,7 @@ export default async function BrokerPortalPage() {
         title="Comissões"
         description="Benefícios do Indique e Ganhe pagos no PIX pelo seu link direto. A comissão de corretagem da venda do lote não é calculada por aqui."
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="A receber" value={formatBRL(own.rewards.totalOwed)} hint="Vendas validadas ainda não pagas" accent icon={<Wallet className="h-4 w-4" />} />
           <StatCard label="Liberado" value={formatBRL(own.rewards.releasable)} hint="Aprovado pelo financeiro" />
           <StatCard label="Já recebido" value={formatBRL(own.rewards.awarded)} hint="Pago no PIX" />

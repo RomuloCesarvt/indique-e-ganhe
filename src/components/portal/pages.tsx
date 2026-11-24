@@ -147,7 +147,7 @@ export async function OverviewPage(args: Args) {
                   ? `${formatBRL(o.rewards.releasable)} já liberados pelo financeiro`
                   : "Vendas validadas das suas indicações entram aqui até o pagamento"}
               </p>
-              <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+              <dl className="mt-8 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-4">
                 <div>
                   <dt className="text-xs text-forest-200">Já recebido</dt>
                   <dd className="mt-1 font-display text-xl sm:text-2xl">{formatBRLShort(o.rewards.awarded)}</dd>
@@ -155,6 +155,10 @@ export async function OverviewPage(args: Args) {
                 <div>
                   <dt className="text-xs text-forest-200">Indicações</dt>
                   <dd className="mt-1 font-display text-xl sm:text-2xl">{o.total}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-forest-200">Em andamento</dt>
+                  <dd className="mt-1 font-display text-xl sm:text-2xl">{inProgress}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-forest-200">Vendas</dt>
@@ -191,15 +195,6 @@ export async function OverviewPage(args: Args) {
               </Link>
             </div>
           </Card>
-        </div>
-      </Section>
-
-      <Section title="Em números" description="Como estão as suas indicações agora.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Indicações" value={o.total} hint="Pessoas que você indicou" />
-          <StatCard label="Em andamento" value={inProgress} hint="Sendo atendidas pela equipe" />
-          <StatCard label="Vendas validadas" value={o.sold} hint="Geram benefício no PIX" accent />
-          <StatCard label="Conversão" value={`${Math.round(o.conversionRate)}%`} hint="Indicações que viraram venda" />
         </div>
       </Section>
 

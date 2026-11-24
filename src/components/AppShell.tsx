@@ -32,30 +32,69 @@ type NavItem = {
   name: string;
   href: string;
   icon: LucideIcon;
-  /** Explica em uma linha para que serve a tela — aparece no menu. */
+  /** Para que serve a tela, em uma linha — aparece ao passar o mouse. */
   hint: string;
 };
 
-const ADMIN_NAV: NavItem[] = [
-  { name: "Visão geral", href: "/admin", icon: LayoutDashboard, hint: "Números da operação" },
-  { name: "Indicações", href: "/admin/leads", icon: Handshake, hint: "Atender e mudar status" },
-  { name: "Pagamentos", href: "/admin/pagamentos", icon: Wallet, hint: "Benefícios a pagar no PIX" },
-  { name: "Rede de indicação", href: "/admin/rede", icon: HeartHandshake, hint: "Promotores, afiliados e indicadores" },
-  { name: "Campanhas", href: "/admin/campaigns", icon: Megaphone, hint: "Prêmio, vigência e link" },
-  { name: "Automações", href: "/admin/automacoes", icon: Send, hint: "Réguas de WhatsApp e e-mail" },
-  { name: "Empreendimentos", href: "/admin/products", icon: Package, hint: "Loteamentos e vitrine" },
-  { name: "Praças", href: "/admin/plazas", icon: MapPin, hint: "Cidades de atuação" },
-  { name: "Corretores", href: "/admin/brokers", icon: Users, hint: "Aprovar e dar praças" },
+/** Itens do menu agrupados por assunto, para não virar uma lista longa e igual. */
+type NavGroup = { label: string; items: NavItem[] };
+
+const ADMIN_NAV: NavGroup[] = [
+  {
+    label: "Dia a dia",
+    items: [
+      { name: "Visão geral", href: "/admin", icon: LayoutDashboard, hint: "O que precisa de você e os números" },
+      { name: "Indicações", href: "/admin/leads", icon: Handshake, hint: "Atender e mudar status" },
+      { name: "Pagamentos", href: "/admin/pagamentos", icon: Wallet, hint: "Benefícios a pagar no PIX" },
+    ],
+  },
+  {
+    label: "Pessoas",
+    items: [
+      { name: "Rede de indicação", href: "/admin/rede", icon: HeartHandshake, hint: "Promotores, afiliados e indicadores" },
+      { name: "Corretores", href: "/admin/brokers", icon: Users, hint: "Aprovar e dar praças" },
+    ],
+  },
+  {
+    label: "Configuração",
+    items: [
+      { name: "Campanhas", href: "/admin/campaigns", icon: Megaphone, hint: "Prêmio, vigência e link" },
+      { name: "Empreendimentos", href: "/admin/products", icon: Package, hint: "Loteamentos e vitrine" },
+      { name: "Praças", href: "/admin/plazas", icon: MapPin, hint: "Cidades de atuação" },
+      { name: "Automações", href: "/admin/automacoes", icon: Send, hint: "Mensagens de WhatsApp e e-mail" },
+    ],
+  },
 ];
 
-const BROKER_NAV: NavItem[] = [
-  { name: "Minhas campanhas", href: "/corretor", icon: Megaphone, hint: "Links, QR code e saldo" },
-  { name: "Meu portal", href: "/corretor/portal", icon: IdCard, hint: "CRECI, comissões e histórico" },
-  { name: "Como indicar", href: "/corretor/como-indicar", icon: GraduationCap, hint: "Passo a passo e vídeos" },
-  { name: "Clientes promotores", href: "/corretor/clientes-promotores", icon: HeartHandshake, hint: "Quem já comprou e indica" },
-  { name: "Meus afiliados", href: "/corretor/afiliados", icon: Store, hint: "Comércios e influenciadores" },
-  { name: "Meu relatório", href: "/corretor/relatorio", icon: BarChart3, hint: "Indicações e benefícios" },
+const BROKER_NAV: NavGroup[] = [
+  {
+    label: "Indicar",
+    items: [
+      { name: "Minhas campanhas", href: "/corretor", icon: Megaphone, hint: "Links, QR code e saldo" },
+      { name: "Como indicar", href: "/corretor/como-indicar", icon: GraduationCap, hint: "Passo a passo e vídeos" },
+    ],
+  },
+  {
+    label: "Minha rede",
+    items: [
+      { name: "Clientes promotores", href: "/corretor/clientes-promotores", icon: HeartHandshake, hint: "Quem já comprou e indica" },
+      { name: "Meus afiliados", href: "/corretor/afiliados", icon: Store, hint: "Comércios e influenciadores" },
+    ],
+  },
+  {
+    label: "Acompanhar",
+    items: [
+      { name: "Meu relatório", href: "/corretor/relatorio", icon: BarChart3, hint: "Indicações e benefícios" },
+      { name: "Meu portal", href: "/corretor/portal", icon: IdCard, hint: "CRECI, comissões e histórico" },
+    ],
+  },
 ];
+
+/** A tela inicial só fica marcada nela mesma; as demais também nas telas internas. */
+function isActivePath(pathname: string, href: string) {
+  if (href === "/admin" || href === "/corretor") return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function AppShell({
   role,
@@ -82,7 +121,9 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const nav = role === "ADMIN" ? ADMIN_NAV : BROKER_NAV;
-  const current = nav.find((item) => item.href === pathname);
+  const current = nav
+    .flatMap((group) => group.items)
+    .find((item) => isActivePath(pathname, item.href));
   const initials = userName
     .split(" ")
     .filter(Boolean)
@@ -112,49 +153,50 @@ export function AppShell({
         <img src={iegLogoSrc} alt="Indique e Ganhe" className="h-20 w-auto" />
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-        <p className="px-3 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400">
-          {role === "ADMIN" ? "Administração" : "Painel do corretor"}
-        </p>
-        {nav.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              className={cx(
-                "group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all",
-                isActive
-                  ? "bg-forest-900 text-white shadow-soft"
-                  : "text-ink-700 hover:bg-sand-100 hover:text-forest-900",
-              )}
-            >
-              <span
-                className={cx(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                  isActive
-                    ? "bg-white/10 text-sun-300"
-                    : "bg-sand-100 text-forest-600 group-hover:bg-white",
-                )}
-              >
-                <Icon className="h-4 w-4" strokeWidth={1.9} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{item.name}</span>
-                <span
-                  className={cx(
-                    "block truncate text-[11px]",
-                    isActive ? "text-forest-200" : "text-ink-400",
-                  )}
-                >
-                  {item.hint}
-                </span>
-              </span>
-            </Link>
-          );
-        })}
+      <nav
+        className="flex-1 space-y-5 overflow-y-auto px-3 py-3"
+        aria-label={role === "ADMIN" ? "Administração" : "Painel do corretor"}
+      >
+        {nav.map((group) => (
+          <div key={group.label}>
+            <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400">
+              {group.label}
+            </p>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = isActivePath(pathname, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={item.hint}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={cx(
+                      "group flex items-center gap-3 rounded-xl px-3 py-2 transition-all",
+                      isActive
+                        ? "bg-forest-900 text-white shadow-soft"
+                        : "text-ink-700 hover:bg-sand-100 hover:text-forest-900",
+                    )}
+                  >
+                    <span
+                      className={cx(
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                        isActive
+                          ? "bg-white/10 text-sun-300"
+                          : "bg-sand-100 text-forest-600 group-hover:bg-white",
+                      )}
+                    >
+                      <Icon className="h-4 w-4" strokeWidth={1.9} />
+                    </span>
+                    <span className="truncate text-sm font-semibold">{item.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-2 border-t border-ink-100 p-3">
