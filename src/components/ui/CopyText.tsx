@@ -29,7 +29,7 @@ export function CopyText({
   };
 
   return (
-    <div className="flex flex-col rounded-2xl border border-ink-200/70 bg-white p-4 shadow-soft">
+    <div className="flex flex-col rounded-2xl border border-ink-300/80 bg-white p-4 shadow-soft">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-forest-900">{title}</p>
         {channel && (

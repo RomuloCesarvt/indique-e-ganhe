@@ -241,7 +241,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-sand-50">
+    <div className="flex h-screen overflow-hidden bg-canvas">
       {/* Desktop */}
       <aside className="hidden shrink-0 lg:block">{sidebar}</aside>
 

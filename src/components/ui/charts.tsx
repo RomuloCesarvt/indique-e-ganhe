@@ -31,7 +31,7 @@ export function StatCard({
 }) {
   const className = cx(
     "relative block overflow-hidden rounded-2xl p-5 shadow-soft",
-    accent ? "bg-forest-900 text-white" : "border border-ink-200/70 bg-white",
+    accent ? "bg-forest-900 text-white" : "border border-ink-300/80 bg-white",
     href &&
       "transition-all hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500",
     href && !accent && "hover:border-forest-300",

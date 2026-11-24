@@ -200,7 +200,7 @@ export function LeadProgressList({
         return (
           <li
             key={lead.id}
-            className="rounded-2xl border border-ink-200/70 bg-white p-5 shadow-soft"
+            className="rounded-2xl border border-ink-300/80 bg-white p-5 shadow-soft"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
