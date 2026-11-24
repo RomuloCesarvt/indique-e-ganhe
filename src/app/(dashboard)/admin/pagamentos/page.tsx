@@ -122,7 +122,7 @@ export default async function PaymentsPage() {
         )}
       </Card>
 
-      <h2 className="mb-3 text-sm font-semibold text-ink-900">Pagos recentemente</h2>
+      <h2 id="pagos" className="mb-3 scroll-mt-6 text-sm font-semibold text-ink-900">Pagos recentemente</h2>
       <Card>
         {recentlyPaid.length === 0 ? (
           <EmptyState

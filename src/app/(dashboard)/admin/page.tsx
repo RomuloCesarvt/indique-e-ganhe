@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, CircleCheck, Handshake, TrendingUp, Wallet } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { getBrokerRanking, getOverview } from "@/lib/stats";
 import { getNetworkPanel, originBarItems } from "@/lib/network-stats";
@@ -9,7 +9,7 @@ import { campaignPhase } from "@/lib/domain";
 import { formatBRL } from "@/lib/format";
 import { percentChange } from "@/lib/chart-scale";
 import { Card, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
-import { BarList, FunnelChart, InlineBar } from "@/components/ui/charts";
+import { BarList, FunnelChart, InlineBar, StatCard } from "@/components/ui/charts";
 import { TrendChart } from "@/components/ui/TrendChart";
 
 export const metadata: Metadata = { title: "Visão geral" };
@@ -18,7 +18,7 @@ const TREND_DAYS = 30;
 
 /**
  * Dashboard do administrador: só dados, de cima para baixo e com espaço.
- * 1) Os quatro números numa faixa; 2) a tendência na largura toda;
+ * 1) Os quatro números, cada um no seu bloco; 2) a tendência na largura toda;
  * 3) dois gráficos por linha (funil e origem; campanhas e corretores).
  * Pendências não moram aqui: ficam no sino do topo, em todas as telas.
  */
@@ -63,21 +63,29 @@ export default async function AdminDashboardPage() {
   const kpis = [
     {
       label: "Indicações recebidas",
+      href: "/admin/leads",
+      icon: <Handshake className="h-4 w-4" strokeWidth={1.75} />,
       value: overview.total,
       hint: `${activeCampaigns} ${activeCampaigns === 1 ? "campanha ativa" : "campanhas ativas"}`,
     },
     {
       label: "Vendas concluídas",
+      href: "/admin/leads?status=SOLD",
+      icon: <CircleCheck className="h-4 w-4" strokeWidth={1.75} />,
       value: overview.sold,
       hint: `${overview.conversionRate.toFixed(1)}% de conversão`,
     },
     {
       label: "Benefícios a pagar",
+      href: "/admin/pagamentos",
+      icon: <Wallet className="h-4 w-4" strokeWidth={1.75} />,
       value: formatBRL(overview.rewards.totalOwed),
       hint: `${formatBRL(overview.rewards.releasable)} já liberados`,
     },
     {
       label: "Benefícios pagos",
+      href: "/admin/pagamentos#pagos",
+      icon: <TrendingUp className="h-4 w-4" strokeWidth={1.75} />,
       value: formatBRL(overview.rewards.awarded),
       hint:
         overview.canceled > 0
@@ -92,19 +100,19 @@ export default async function AdminDashboardPage() {
 
       <div className="space-y-8">
         {/* ------------------------------------------------ Números, numa faixa */}
-        <Card>
-          <dl className="grid grid-cols-2 divide-ink-100 lg:grid-cols-4 lg:divide-x [&>div:nth-child(-n+2)]:border-b [&>div:nth-child(-n+2)]:border-ink-100 lg:[&>div:nth-child(-n+2)]:border-b-0 [&>div:nth-child(odd)]:border-r [&>div:nth-child(odd)]:border-ink-100 lg:[&>div:nth-child(odd)]:border-r-0">
-            {kpis.map((kpi) => (
-              <div key={kpi.label} className="min-w-0 px-5 py-5 sm:px-7 sm:py-6">
-                <dt className="text-sm text-ink-500">{kpi.label}</dt>
-                <dd className="mt-2 font-display text-2xl leading-tight tracking-tight tabular-nums text-forest-900 [overflow-wrap:anywhere] sm:text-3xl">
-                  {kpi.value}
-                </dd>
-                <dd className="mt-1 text-xs text-ink-500">{kpi.hint}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          {kpis.map((kpi, index) => (
+            <StatCard
+              key={kpi.label}
+              label={kpi.label}
+              value={kpi.value}
+              hint={kpi.hint}
+              icon={kpi.icon}
+              accent={index === 0}
+              href={kpi.href}
+            />
+          ))}
+        </div>
 
         {/* ------------------------------------------- Tendência, largura toda */}
         <Panel

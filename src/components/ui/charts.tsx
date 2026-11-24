@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "./primitives";
 
@@ -17,6 +18,7 @@ export function StatCard({
   hint,
   icon,
   accent = false,
+  href,
 }: {
   label: string;
   value: ReactNode;
@@ -24,16 +26,18 @@ export function StatCard({
   icon?: ReactNode;
   /** Destaca o cartão principal da linha em verde profundo. */
   accent?: boolean;
+  /** Se informado, o bloco inteiro leva à tela daquele número. */
+  href?: string;
 }) {
-  return (
-    <div
-      className={cx(
-        "relative overflow-hidden rounded-2xl p-5 shadow-soft",
-        accent
-          ? "bg-forest-900 text-white"
-          : "border border-ink-200/70 bg-white",
-      )}
-    >
+  const className = cx(
+    "relative block overflow-hidden rounded-2xl p-5 shadow-soft",
+    accent ? "bg-forest-900 text-white" : "border border-ink-200/70 bg-white",
+    href &&
+      "transition-all hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500",
+    href && !accent && "hover:border-forest-300",
+  );
+  const body = (
+    <>
       {accent && (
         <div
           aria-hidden
@@ -74,7 +78,14 @@ export function StatCard({
           {hint}
         </p>
       )}
-    </div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={className}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }
 
