@@ -6,6 +6,10 @@ import {
   ExternalLink,
   Handshake,
   HeartHandshake,
+  Compass,
+  MapPin,
+  Megaphone,
+  TrendingUp,
   ListFilter,
   Store,
   UserRound,
@@ -129,6 +133,7 @@ export default async function NetworkAdminPage({
       {tab === "resumo" && (
         <>
           <Section
+            icon={<Users className="h-4 w-4" strokeWidth={1.9} />}
             title="Quem faz parte da rede"
             description="Pessoas que indicam pelo programa, além do link direto dos corretores."
           >
@@ -156,6 +161,7 @@ export default async function NetworkAdminPage({
           </Section>
 
           <Section
+            icon={<TrendingUp className="h-4 w-4" strokeWidth={1.9} />}
             title="O que a rede gera"
             description="Indicações, vendas e benefícios que vieram de clientes promotores, afiliados e indicadores."
           >
@@ -182,6 +188,7 @@ export default async function NetworkAdminPage({
           </Section>
 
           <Section
+            icon={<Compass className="h-4 w-4" strokeWidth={1.9} />}
             title="Origem e destaques"
             description="De onde vêm as indicações e quem mais gera vendas."
           >
@@ -222,7 +229,8 @@ export default async function NetworkAdminPage({
       {/* ====================================================== Por corretor */}
       {tab === "corretores" && (
         <Section
-          title="Rede por corretor"
+          icon={<UserRound className="h-4 w-4" strokeWidth={1.9} />}
+            title="Rede por corretor"
           description="Quantas pessoas cada corretor trouxe para o programa e o que elas geram. Clique em “Ver pessoas” para a lista de cada um."
         >
           <Card>
@@ -288,6 +296,7 @@ export default async function NetworkAdminPage({
       {tab === "contagem" && (
         <>
           <Section
+            icon={<MapPin className="h-4 w-4" strokeWidth={1.9} />}
             title="Por praça"
             description="Quantas pessoas da rede atuam em cada praça: as que têm corretor responsável na praça e as que já indicaram numa campanha dela. Quem atua em duas praças conta nas duas."
           >
@@ -304,6 +313,7 @@ export default async function NetworkAdminPage({
           </Section>
 
           <Section
+            icon={<Megaphone className="h-4 w-4" strokeWidth={1.9} />}
             title="Por campanha"
             description="Quantas pessoas da rede já indicaram alguém em cada campanha, e quantas indicações isso gerou. O link de quem indica vale para qualquer campanha; aqui conta quem efetivamente indicou."
           >
@@ -327,7 +337,8 @@ export default async function NetworkAdminPage({
       {/* =========================================================== Pessoas */}
       {tab === "pessoas" && (
         <Section
-          title={`Pessoas da rede${hasFilters ? ` · ${filtered.length} de ${panel.members.length}` : ""}`}
+          icon={<HeartHandshake className="h-4 w-4" strokeWidth={1.9} />}
+            title={`Pessoas da rede${hasFilters ? ` · ${filtered.length} de ${panel.members.length}` : ""}`}
           description="Ordenadas por vendas. Busque por nome, código ou telefone e filtre por tipo, corretor, praça ou campanha. Abra a área para ver exatamente o que a pessoa vê."
         >
           <Card>

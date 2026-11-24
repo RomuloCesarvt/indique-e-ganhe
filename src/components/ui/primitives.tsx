@@ -253,14 +253,16 @@ export function Td({
 /* -------------------------------------------------------------- Section */
 
 /**
- * Bloco de conteúdo com título, explicação e respiro. É o que separa "o que é
- * o quê" numa página: cada assunto ganha o seu título e uma linha dizendo para
- * que serve, com uma linha divisória antes do conteúdo.
+ * Bloco de conteúdo: cada assunto da página mora no seu próprio painel, com
+ * fundo levemente tingido, título e uma linha dizendo para que serve. Os
+ * cartões brancos ficam dentro dele, então dá para ver onde um assunto começa
+ * e termina ("cada coisa é uma coisa"), em vez de títulos soltos no meio da tela.
  */
 export function Section({
   title,
   description,
   action,
+  icon,
   children,
   id,
   className,
@@ -268,18 +270,33 @@ export function Section({
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
+  /** Ícone pequeno ao lado do título, para reconhecer o assunto de relance. */
+  icon?: ReactNode;
   children: ReactNode;
   id?: string;
   className?: string;
 }) {
   return (
-    <section id={id} className={cx("scroll-mt-6 pt-12 first:pt-0", className)}>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-ink-200/70 pb-4">
-        <div>
-          <h2 className="font-display text-2xl tracking-tight text-forest-900">{title}</h2>
-          {description && (
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-500">{description}</p>
+    <section
+      id={id}
+      className={cx(
+        "mt-8 scroll-mt-6 rounded-3xl border border-ink-200/60 bg-sand-100/60 p-4 first:mt-0 sm:p-6",
+        className,
+      )}
+    >
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 px-1">
+        <div className="flex min-w-0 items-start gap-3">
+          {icon && (
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-forest-700 shadow-soft">
+              {icon}
+            </span>
           )}
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold tracking-tight text-forest-900">{title}</h2>
+            {description && (
+              <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-ink-500">{description}</p>
+            )}
+          </div>
         </div>
         {action}
       </div>
