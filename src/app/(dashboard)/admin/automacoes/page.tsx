@@ -13,7 +13,7 @@ import {
   VARIABLES,
 } from "@/lib/automation";
 import { formatDateTime } from "@/lib/format";
-import { Badge, Card, CardBody, CardHeader, EmptyState, Field, PageHeader, TableWrap, Tabs, Td, Th } from "@/components/ui/primitives";
+import { Badge, Card, CardBody, CardHeader, EmptyState, Field, PageHeader, Section, TableWrap, Tabs, Td, Th } from "@/components/ui/primitives";
 import { StatCard } from "@/components/ui/charts";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import {
@@ -105,7 +105,7 @@ function Cadences({ cadences, campaigns }: { cadences: CadenceRow[]; campaigns: 
   }));
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       {cadences.length === 0 ? (
         <Card>
           <EmptyState
@@ -123,22 +123,24 @@ function Cadences({ cadences, campaigns }: { cadences: CadenceRow[]; campaigns: 
 
       {groups.map(({ audience, items }) =>
         items.length === 0 ? null : (
-          <section key={audience}>
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-ink-200/70 pb-3">
-              <div>
-                <h2 className="font-display text-2xl text-forest-900">{REGUA_TITLE[audience]}</h2>
-                <p className="mt-1 text-sm text-ink-500">{AUDIENCES[audience].hint}.</p>
-              </div>
+          <Section
+            key={audience}
+            className="!mt-0"
+            icon={<Workflow className="h-4 w-4" strokeWidth={1.9} />}
+            title={REGUA_TITLE[audience]}
+            description={`${AUDIENCES[audience].hint}.`}
+            action={
               <Badge tone="brand">
                 {items.reduce((sum, cadence) => sum + cadence.steps.length, 0)} mensagens em {items.length} momentos
               </Badge>
-            </div>
+            }
+          >
             <div className="space-y-4">
               {items.map((cadence) => (
                 <CadenceCard key={cadence.id} cadence={cadence} />
               ))}
             </div>
-          </section>
+          </Section>
         ),
       )}
 
@@ -232,7 +234,7 @@ function CadenceCard({ cadence }: { cadence: CadenceRow }) {
       <CardBody>
         <ol className="space-y-3">
           {cadence.steps.map((step, index) => (
-            <li key={step.id} className="flex gap-4 rounded-xl bg-sand-50 p-4">
+            <li key={step.id} className="flex gap-4 rounded-xl border border-ink-200/70 bg-sand-50 p-4">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest-800 text-xs font-bold text-white">
                 {index + 1}
               </span>

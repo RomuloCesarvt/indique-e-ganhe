@@ -195,7 +195,11 @@ export function Field({
 export function TableWrap({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto scroll-slim">
-      <table className="min-w-full text-sm">{children}</table>
+      {/* Cada linha é um registro: divisória visível, linhas alternadas e
+          destaque ao passar o mouse, para não virar um bloco de texto corrido. */}
+      <table className="min-w-full text-sm [&_tbody_tr:last-child>td]:border-b-0 [&_tbody_tr:nth-child(even)]:bg-sand-50/80 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-sun-100/30">
+        {children}
+      </table>
     </div>
   );
 }
@@ -239,7 +243,7 @@ export function Td({
     <td
       colSpan={colSpan}
       className={cx(
-        "border-b border-ink-100 px-5 py-4 align-middle text-ink-700",
+        "border-b border-ink-200/80 px-5 py-4 align-middle text-ink-700",
         align === "right" && "text-right",
         align === "center" && "text-center",
         className,

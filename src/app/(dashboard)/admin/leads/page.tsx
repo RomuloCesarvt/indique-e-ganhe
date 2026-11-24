@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Download, Handshake, ListFilter } from "lucide-react";
 import prisma from "@/lib/prisma";
 import {
@@ -19,9 +19,6 @@ import {
   EmptyState,
   PageHeader,
   Section,
-  TableWrap,
-  Td,
-  Th,
 } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/Button";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -108,207 +105,144 @@ export default async function LeadsPage({
       <Section
         icon={<Handshake className="h-4 w-4" strokeWidth={1.9} />}
         title={`${leads.length} ${leads.length === 1 ? "indicação" : "indicações"}${leads.length < totalCount ? ` de ${totalCount}` : ""}`}
-        description="A mais recente primeiro. Mude a situação e o benefício e clique em Salvar na linha."
+        description="A mais recente primeiro. Mude a situação e o benefício e clique em Salvar no quadro da indicação."
       >
-        <Card>
-          {leads.length === 0 ? (
+        {leads.length === 0 ? (
+          <Card>
             <EmptyState
               icon={<Handshake className="h-5 w-5" />}
-              title={
-                totalCount === 0
-                  ? "Nenhuma indicação ainda"
-                  : "Nenhuma indicação com esses filtros"
-              }
+              title={totalCount === 0 ? "Nenhuma indicação ainda" : "Nenhuma indicação com esses filtros"}
               description={
                 totalCount === 0
                   ? "Assim que um corretor divulgar o link de uma campanha, as indicações aparecem aqui."
                   : "Tente limpar os filtros para ver todas as indicações."
               }
             />
-          ) : (
-            <TableWrap>
-              <thead>
-                <tr>
-                  <Th>Indicado</Th>
-                  <Th>Quem indicou</Th>
-                  <Th>Campanha</Th>
-                  <Th>Situação atual</Th>
-                  <Th align="right">Atualizar</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {leads.map((lead) => {
-                  const status = leadStatus(lead.status);
-                  const payment = paymentStatus(lead.paymentStatus);
+          </Card>
+        ) : (
+          <ul className="space-y-4">
+            {leads.map((lead) => {
+              const status = leadStatus(lead.status);
+              const payment = paymentStatus(lead.paymentStatus);
+              const contact = [formatPhone(lead.phone), lead.email, lead.cpf && formatCPF(lead.cpf)].filter(Boolean);
 
-                  return (
-                    <tr key={lead.id} className="align-top">
-                      <Td>
-                        <div className="font-medium text-ink-900">
-                          {lead.name}
-                        </div>
-                        <div className="text-xs text-ink-500">
-                          {formatPhone(lead.phone)}
-                        </div>
-                        {lead.email && (
-                          <div className="break-all text-xs text-ink-500">
-                            {lead.email}
-                          </div>
-                        )}
-                        {lead.cpf && (
+              return (
+                <li
+                  key={lead.id}
+                  className="overflow-hidden rounded-2xl border border-ink-200/70 bg-white shadow-soft"
+                >
+                  {/* Quem foi indicado e em que situação está */}
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink-100 bg-sand-50/60 px-5 py-4">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-forest-900">{lead.name}</p>
+                      <p className="mt-0.5 break-all text-xs text-ink-500">{contact.join(" · ")}</p>
+                      <p className="mt-1 text-xs text-ink-400">
+                        <span className="font-mono" title="ID da indicação">
+                          #{lead.id.slice(-8)}
+                        </span>{" "}
+                        · {timeAgo(lead.createdAt)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge tone={status.tone} title={status.description}>
+                        {status.label}
+                      </Badge>
+                      <Badge tone={payment.tone} title={payment.description}>
+                        {payment.label}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
+                    <Field label="Quem indicou">
+                      {lead.affiliate ? (
+                        <>
+                          <Badge
+                            tone={lead.affiliate.type === "CLIENTE" ? "success" : "warning"}
+                            title="Recebe o benefício desta indicação."
+                          >
+                            {AFFILIATE_TYPE[affiliateType(lead.affiliate.type)].label}
+                          </Badge>
+                          <div className="mt-1 text-ink-900">{lead.affiliate.name}</div>
                           <div className="text-xs text-ink-500">
-                            {formatCPF(lead.cpf)}
+                            <span className="font-mono">{lead.affiliate.code}</span> · corretor{" "}
+                            {lead.broker?.name ?? lead.affiliate.user.name ?? "—"}
                           </div>
-                        )}
-                        <div className="mt-1 text-xs text-ink-400">
-                          <span className="font-mono" title="ID da indicação">
-                            #{lead.id.slice(-8)}
-                          </span>{" "}
-                          · {timeAgo(lead.createdAt)}
-                        </div>
-                      </Td>
-
-                      <Td>
-                        {lead.affiliate ? (
-                          <>
-                            <Badge
-                              tone={
-                                lead.affiliate.type === "CLIENTE"
-                                  ? "success"
-                                  : "warning"
-                              }
-                              title="Recebe o benefício desta indicação."
-                            >
-                              {
-                                AFFILIATE_TYPE[
-                                  affiliateType(lead.affiliate.type)
-                                ].label
-                              }
-                            </Badge>
-                            <div className="mt-1 text-ink-900">
-                              {lead.affiliate.name}
-                            </div>
+                        </>
+                      ) : lead.referrer ? (
+                        <>
+                          <Badge tone="danger" title="Indicador avulso: recebe o benefício desta indicação.">
+                            Indicador
+                          </Badge>
+                          <div className="mt-1 text-ink-900">{lead.referrer.name}</div>
+                          <div className="text-xs text-ink-500">
+                            {formatPhone(lead.referrer.phone)} ·{" "}
+                            <span className="font-mono">{lead.referrer.code}</span>
+                          </div>
+                          {lead.referrer.email && (
+                            <div className="break-all text-xs text-ink-500">{lead.referrer.email}</div>
+                          )}
+                          {lead.broker && (
                             <div className="text-xs text-ink-500">
-                              <span className="font-mono">
-                                {lead.affiliate.code}
-                              </span>{" "}
-                              · corretor{" "}
-                              {lead.broker?.name ??
-                                lead.affiliate.user.name ??
-                                "—"}
+                              registrada por {lead.broker.name ?? lead.broker.email}
                             </div>
-                          </>
-                        ) : lead.referrer ? (
-                          <>
-                            <Badge
-                              tone="danger"
-                              title="Indicador avulso: recebe o benefício desta indicação."
-                            >
-                              Indicador
-                            </Badge>
-                            <div className="mt-1 text-ink-900">
-                              {lead.referrer.name}
-                            </div>
-                            <div className="text-xs text-ink-500">
-                              {formatPhone(lead.referrer.phone)} ·{" "}
-                              <span className="font-mono">
-                                {lead.referrer.code}
-                              </span>
-                            </div>
-                            {lead.referrer.email && (
-                              <div className="break-all text-xs text-ink-500">
-                                {lead.referrer.email}
-                              </div>
-                            )}
-                            {lead.broker && (
-                              <div className="text-xs text-ink-500">
-                                registrada por{" "}
-                                {lead.broker.name ?? lead.broker.email}
-                              </div>
-                            )}
-                          </>
-                        ) : lead.broker ? (
-                          <>
-                            <Badge tone="info">Corretor</Badge>
-                            <div className="mt-1 text-ink-900">
-                              {lead.broker.name ?? lead.broker.email}
-                            </div>
-                          </>
-                        ) : (
-                          <Badge
-                            tone="neutral"
-                            title="O link usado não identificava ninguém."
-                          >
-                            Sem origem
-                          </Badge>
-                        )}
-                      </Td>
+                          )}
+                        </>
+                      ) : lead.broker ? (
+                        <>
+                          <Badge tone="info">Corretor</Badge>
+                          <div className="mt-1 text-ink-900">{lead.broker.name ?? lead.broker.email}</div>
+                        </>
+                      ) : (
+                        <Badge tone="neutral" title="O link usado não identificava ninguém.">
+                          Sem origem
+                        </Badge>
+                      )}
+                    </Field>
 
-                      <Td>
-                        <div className="text-ink-900">
-                          {lead.campaign.title}
-                        </div>
-                        <div className="text-xs text-ink-500">
-                          Benefício {formatBRL(leadReward(lead))}
-                        </div>
-                      </Td>
+                    <Field label="Campanha">
+                      <div className="text-ink-900">{lead.campaign.title}</div>
+                      <div className="text-xs text-ink-500">Benefício {formatBRL(leadReward(lead))}</div>
+                    </Field>
 
-                      <Td>
-                        <div className="flex flex-col items-start gap-1">
-                          <Badge tone={status.tone} title={status.description}>
-                            {status.label}
-                          </Badge>
-                          <Badge
-                            tone={payment.tone}
-                            title={payment.description}
-                          >
-                            {payment.label}
-                          </Badge>
-                        </div>
-                      </Td>
-
-                      <Td align="right">
-                        <form
-                          action={updateLeadStatus}
-                          className="flex flex-wrap items-center justify-end gap-2"
+                    <Field label="Atualizar" className="sm:col-span-2 lg:col-span-1">
+                      <form action={updateLeadStatus} className="flex flex-wrap items-center gap-2">
+                        <input type="hidden" name="id" value={lead.id} />
+                        <select
+                          name="status"
+                          defaultValue={lead.status}
+                          aria-label="Situação do lead"
+                          className="field h-9 w-auto py-0 text-xs"
                         >
-                          <input type="hidden" name="id" value={lead.id} />
-                          <select
-                            name="status"
-                            defaultValue={lead.status}
-                            aria-label="Situação do lead"
-                            className="field h-8 w-auto py-0 text-xs"
-                          >
-                            {LEAD_STATUS_KEYS.map((key) => (
-                              <option key={key} value={key}>
-                                {LEAD_STATUS[key].label}
-                              </option>
-                            ))}
-                          </select>
-                          <select
-                            name="paymentStatus"
-                            defaultValue={lead.paymentStatus}
-                            aria-label="Situação do benefício"
-                            className="field h-8 w-auto py-0 text-xs"
-                          >
-                            {PAYMENT_STATUS_KEYS.map((key) => (
-                              <option key={key} value={key}>
-                                {PAYMENT_STATUS[key].label}
-                              </option>
-                            ))}
-                          </select>
-                          <SubmitButton size="sm" pendingLabel="Salvando">
-                            Salvar
-                          </SubmitButton>
-                        </form>
-                      </Td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </TableWrap>
-          )}
-        </Card>
+                          {LEAD_STATUS_KEYS.map((key) => (
+                            <option key={key} value={key}>
+                              {LEAD_STATUS[key].label}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          name="paymentStatus"
+                          defaultValue={lead.paymentStatus}
+                          aria-label="Situação do benefício"
+                          className="field h-9 w-auto py-0 text-xs"
+                        >
+                          {PAYMENT_STATUS_KEYS.map((key) => (
+                            <option key={key} value={key}>
+                              {PAYMENT_STATUS[key].label}
+                            </option>
+                          ))}
+                        </select>
+                        <SubmitButton size="sm" pendingLabel="Salvando">
+                          Salvar
+                        </SubmitButton>
+                      </form>
+                    </Field>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         {leads.length === 200 && (
           <p className="mt-3 text-xs text-ink-500">
@@ -318,5 +252,15 @@ export default async function LeadsPage({
         )}
       </Section>
     </>
+  );
+}
+
+/** Um pedaço do quadro da indicação, com o rótulo do que é em cima. */
+function Field({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={className}>
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400">{label}</p>
+      {children}
+    </div>
   );
 }

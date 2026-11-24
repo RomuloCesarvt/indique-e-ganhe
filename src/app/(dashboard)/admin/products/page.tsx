@@ -10,7 +10,7 @@ import {
   Card,
   EmptyState,
   Field,
-  PageHeader,
+  PageHeader, Section,
 } from "@/components/ui/primitives";
 import { FormPanel } from "@/components/ui/FormPanel";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -164,6 +164,11 @@ export default async function ProductsPage() {
         </FormPanel>
       )}
 
+      <Section
+        icon={<Package className="h-4 w-4" strokeWidth={1.9} />}
+        title={`${products.length} ${products.length === 1 ? "empreendimento" : "empreendimentos"}`}
+        description="O que aparece na vitrine, com a fase de cada loteamento."
+      >
       {products.length === 0 ? (
         <Card>
           <EmptyState
@@ -253,6 +258,7 @@ export default async function ProductsPage() {
           })}
         </div>
       )}
+      </Section>
     </>
   );
 }

@@ -36,7 +36,7 @@ export function CampaignForm({ products }: { products: Product[] }) {
   }
 
   return (
-    <Card className="mb-6">
+    <Card>
       <CardHeader
         title="Nova campanha"
         description="A campanha define o que é divulgado, quanto vale a indicação e até quando vale."

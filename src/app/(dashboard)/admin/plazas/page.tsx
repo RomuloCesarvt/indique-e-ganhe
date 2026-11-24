@@ -6,6 +6,7 @@ import {
   EmptyState,
   Field,
   PageHeader,
+  Section,
   TableWrap,
   Td,
   Th,
@@ -57,6 +58,11 @@ export default async function PlazasPage() {
         </Field>
       </FormPanel>
 
+      <Section
+        icon={<MapPin className="h-4 w-4" strokeWidth={1.9} />}
+        title={`${plazas.length} ${plazas.length === 1 ? "praça cadastrada" : "praças cadastradas"}`}
+        description="Quantos empreendimentos e corretores cada cidade tem."
+      >
       <Card>
         {plazas.length === 0 ? (
           <EmptyState
@@ -113,6 +119,7 @@ export default async function PlazasPage() {
           </TableWrap>
         )}
       </Card>
+      </Section>
     </>
   );
 }

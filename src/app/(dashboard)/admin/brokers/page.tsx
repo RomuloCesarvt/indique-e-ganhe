@@ -8,6 +8,7 @@ import {
   Card,
   EmptyState,
   PageHeader,
+  Section,
   TableWrap,
   Td,
   Th,
@@ -54,6 +55,11 @@ export default async function BrokersPage() {
         <PreRegisterForm plazas={plazas} />
       </div>
 
+      <Section
+        icon={<Users className="h-4 w-4" strokeWidth={1.9} />}
+        title={`${brokers.length} ${brokers.length === 1 ? "corretor" : "corretores"}`}
+        description="Quem aguarda aprovação aparece primeiro."
+      >
       <Card>
         {brokers.length === 0 ? (
           <EmptyState
@@ -218,6 +224,7 @@ export default async function BrokersPage() {
           </TableWrap>
         )}
       </Card>
+      </Section>
     </>
   );
 }
