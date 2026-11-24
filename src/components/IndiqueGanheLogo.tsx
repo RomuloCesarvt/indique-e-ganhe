@@ -1,28 +1,20 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import type { LogoTone } from "./Logo";
 import { cx } from "./ui/primitives";
 
 /**
- * Arquivos da marca do programa. Os oficiais (PNG, sem fundo) têm prioridade
- * sobre os redesenhos em SVG quando colocados em `public/`.
+ * Logo oficial do programa (PNG sem fundo, recortado da arte da marca).
+ * Caminho fixo, sem checar o disco: na Vercel a pasta `public/` não vai junto
+ * com as funções do servidor, então a checagem sempre caía no redesenho.
  */
-const SOURCES: Record<LogoTone, { official: string; vector: string }> = {
-  positive: {
-    official: "/logo-indique-e-ganhe.png",
-    vector: "/logo-indique-e-ganhe.svg",
-  },
+const SOURCES: Record<LogoTone, string> = {
+  positive: "/logo-indique-e-ganhe.png",
   // "E GANHE" em branco, para topos sobre foto ou verde escuro.
-  negative: {
-    official: "/logo-indique-e-ganhe-negativo.png",
-    vector: "/logo-indique-e-ganhe-negativo.svg",
-  },
+  negative: "/logo-indique-e-ganhe-negativo.png",
 };
 
-/** Só roda no servidor: escolhe o arquivo da marca "Indique e Ganhe". */
+/** Caminho da marca "Indique e Ganhe" no tom pedido. */
 export function getIegLogoSrc(tone: LogoTone = "positive") {
-  const { official, vector } = SOURCES[tone];
-  return existsSync(path.join(process.cwd(), "public", official)) ? official : vector;
+  return SOURCES[tone];
 }
 
 /**
