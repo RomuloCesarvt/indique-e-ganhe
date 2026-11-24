@@ -25,7 +25,9 @@ import {
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase/config";
+import type { NotificationItem } from "@/lib/notifications";
 import { LogoMark } from "./LogoMark";
+import { NotificationBell } from "./NotificationBell";
 import { cx } from "./ui/primitives";
 
 type NavItem = {
@@ -43,7 +45,7 @@ const ADMIN_NAV: NavGroup[] = [
   {
     label: "Dia a dia",
     items: [
-      { name: "Visão geral", href: "/admin", icon: LayoutDashboard, hint: "O que precisa de você e os números" },
+      { name: "Visão geral", href: "/admin", icon: LayoutDashboard, hint: "Os números do programa" },
       { name: "Indicações", href: "/admin/leads", icon: Handshake, hint: "Atender e mudar status" },
       { name: "Pagamentos", href: "/admin/pagamentos", icon: Wallet, hint: "Benefícios a pagar no PIX" },
     ],
@@ -103,8 +105,11 @@ export function AppShell({
   logoSrc,
   iegLogoSrc,
   demoEnabled,
+  notifications,
   children,
 }: {
+  /** Pendências do admin para o sino do topo (null para o corretor). */
+  notifications: NotificationItem[] | null;
   role: "ADMIN" | "BROKER";
   userName: string;
   userEmail: string;
@@ -252,7 +257,7 @@ export function AppShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-ink-200/70 bg-white px-4 lg:hidden">
+        <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-ink-200/70 bg-white px-4 lg:hidden">
           <button
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
@@ -262,10 +267,18 @@ export function AppShell({
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element -- arquivo local e pequeno; dispensa o otimizador */}
           <img src={iegLogoSrc} alt="Indique e Ganhe" className="h-10 w-auto" />
-          <span className="ml-auto text-sm font-semibold text-forest-900">
+          <span className="ml-auto truncate text-sm font-semibold text-forest-900">
             {current?.name ?? "Indique e Ganhe"}
           </span>
+          {notifications && <NotificationBell items={notifications} />}
         </header>
+
+        {/* Desktop: barra fina no topo, só com o sino (admin). */}
+        {notifications && (
+          <header className="relative z-30 hidden h-14 shrink-0 items-center justify-end border-b border-ink-200/70 bg-white px-10 lg:flex">
+            <NotificationBell items={notifications} />
+          </header>
+        )}
 
         <main className="scroll-slim flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
           <div className="mx-auto max-w-6xl">{children}</div>
