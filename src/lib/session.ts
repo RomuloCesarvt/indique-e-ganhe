@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { isSupabaseAuthEnabled } from "./supabase/config";
 
 /**
  * Sessões de demonstração.
@@ -56,11 +57,25 @@ export async function getSession(): Promise<Session | null> {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("session")?.value;
 
-  if (!sessionCookie) return null;
-
-  if (isDemoSession(sessionCookie)) {
+  if (sessionCookie && isDemoSession(sessionCookie)) {
     return isDemoLoginEnabled() ? { ...DEMO_SESSIONS[sessionCookie] } : null;
   }
+
+  // Com o Supabase ligado, a sessão vem dos cookies dele (o Firebase é ignorado).
+  if (isSupabaseAuthEnabled()) {
+    const { createSupabaseServer } = await import("./supabase/server");
+    const supabase = await createSupabaseServer();
+    const { data } = await supabase.auth.getClaims();
+    const claims = data?.claims;
+    if (!claims?.sub) return null;
+    return {
+      uid: claims.sub,
+      email: claims.email ?? "",
+      name: claims.user_metadata?.name ?? claims.user_metadata?.full_name,
+    };
+  }
+
+  if (!sessionCookie) return null;
 
   try {
     const { adminAuth } = await import("./firebase/admin");

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "@/lib/firebase/config";
+import { isSupabaseAuthEnabled } from "@/lib/supabase/config";
 
 interface AuthContextType {
   user: User | null;
@@ -16,9 +17,12 @@ const AuthContext = createContext<AuthContextType>({
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Com o Supabase ligado, o Firebase não participa do login.
+  const [loading, setLoading] = useState(() => !isSupabaseAuthEnabled());
 
   useEffect(() => {
+    if (isSupabaseAuthEnabled()) return;
+
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
 

@@ -1,6 +1,7 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { replaceUserId } from "@/lib/accounts";
 import { onlyDigits } from "@/lib/format";
 import {
   cleanText,
@@ -102,42 +103,7 @@ export async function registerBrokerInDb(data: {
       );
     }
 
-    // O id é chave primária e é referenciado por praças/afiliados/leads, então
-    // a troca acontece numa transação junto com as tabelas que apontam para ele.
-    await prisma.$transaction(async (tx) => {
-      // E-mail e CPF são únicos: libera os valores do registro antigo antes de
-      // criar o novo, senão o banco recusa (P2002). Tudo é desfeito se algo falhar.
-      await tx.user.update({
-        where: { id: existing.id },
-        data: { email: `substituido:${existing.id}`, cpf: null },
-      });
-      await tx.user.create({
-        data: {
-          id: uid,
-          email,
-          name,
-          phone,
-          cpf,
-          creci: existing.creci,
-          pixKey: existing.pixKey,
-          role: existing.role,
-          approved: existing.approved,
-        },
-      });
-      await tx.userPlaza.updateMany({
-        where: { userId: existing.id },
-        data: { userId: uid },
-      });
-      await tx.affiliate.updateMany({
-        where: { userId: existing.id },
-        data: { userId: uid },
-      });
-      await tx.lead.updateMany({
-        where: { brokerId: existing.id },
-        data: { brokerId: uid },
-      });
-      await tx.user.delete({ where: { id: existing.id } });
-    });
+    await replaceUserId(existing.id, { id: uid, email, name, phone, cpf });
 
     return succeed(
       existing.approved

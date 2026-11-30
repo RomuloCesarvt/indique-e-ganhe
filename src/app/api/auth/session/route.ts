@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isDemoLoginEnabled, isDemoSession } from "@/lib/session";
+import { isSupabaseAuthEnabled } from "@/lib/supabase/config";
 
 const DAY = 60 * 60 * 24;
 
@@ -66,10 +67,16 @@ export async function DELETE() {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("session")?.value;
 
+  if (isSupabaseAuthEnabled()) {
+    const { createSupabaseServer } = await import("@/lib/supabase/server");
+    const supabase = await createSupabaseServer();
+    await supabase.auth.signOut();
+  }
+
   if (sessionCookie) {
     cookieStore.delete("session");
 
-    if (!isDemoSession(sessionCookie)) {
+    if (!isDemoSession(sessionCookie) && !isSupabaseAuthEnabled()) {
       try {
         const { adminAuth } = await import("@/lib/firebase/admin");
         const claims = await adminAuth.verifySessionCookie(sessionCookie);
